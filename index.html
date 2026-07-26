@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>리코더 첫걸음</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --main: #FF8787;
+      --orange: #FFA8A8;
+      --yellow: #FFE3E3;
+      --blue: #1976D2;
+      --bg-blue: #F0F8FF;
+      --bg: #FFF0F5;
+      --binder-bg: #FFFFFF;
+      --border: #4A4A4A;
+      --dark: #333;
+      --radius: 35px;
+      --btn-green: #A5D8FF;
+      --btn-green-border: #74C0FC;
+      --btn-blue: #A5D8FF;
+      --btn-blue-border: #74C0FC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Jua', sans-serif;
+      background-color: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-size: 1.25rem;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── Scale 반응형: 고정 크기를 뷰포트에 맞게 균등 축소 ── */
+    .binder-scale-wrapper {
+      width: 1100px;
+      height: 820px;
+      transform-origin: center center;
+    }
+
+    .binder-container {
+      position: relative;
+      width: 1100px;
+      height: 820px;
+      display: flex;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+    }
+
+    .binder-frame {
+      flex: 1;
+      background: var(--binder-bg);
+      border: 4px solid var(--border);
+      border-radius: var(--radius);
+      position: relative;
+      z-index: 2;
+      box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Scale 방식: 높이를 고정값으로 */
+    .binder-container.tall     { height: 900px; }
+    .binder-container.standard { height: 820px; }
+    .binder-container.medium   { height: 820px; }
+    .binder-scale-wrapper.tall     { height: 900px; }
+    .binder-scale-wrapper.standard { height: 820px; }
+    .binder-scale-wrapper.medium   { height: 820px; }
+
+    .index-tabs {
+      position: absolute;
+      top: 40px;
+      right: -81px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 1;
+    }
+
+    .index-tab {
+      width: 85px;
+      height: 100px;
+      writing-mode: vertical-lr;
+      text-orientation: upright;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 14px;
+      border: 4px solid var(--border);
+      border-left: none;
+      border-radius: 0 15px 15px 0;
+      font-size: 1.25rem;
+      color: #fff;
+      line-height: 0.9;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: -4px;
+    }
+
+    .index-tab.active {
+      width: 105px;
+      padding-left: 20px;
+      font-weight: bold;
+      color: black !important;
+      background-color: white !important;
+    }
+
+    #tab-start { background-color: #FF748C !important; color: white !important; opacity: 1 !important; }
+    #tab-setup { background-color: #FFAAB7 !important; color: white !important; opacity: 1 !important; }
+    #tab-play  { background-color: #FFC4D0 !important; color: white !important; opacity: 1 !important; }
+    #tab-battle{ background-color: #9AD981 !important; color: white !important; opacity: 1 !important; }
+    #tab-result{ background-color: #8ED6FB !important; color: white !important; opacity: 1 !important; }
+    #tab-hands { background-color: #8CE99A !important; color: white !important; opacity: 1 !important; }
+
+    .binder-header {
+      padding: 6px 20px;
+      border-bottom: 3px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Jua';
+    }
+
+    .grade-badge {
+      background: #eee;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 1.25rem;
+      border: 2px solid var(--border);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+    }
+
+    .binder-title {
+      font-size: 2.4rem;
+      color: var(--border);
+      letter-spacing: -1px;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .binder-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 22px 12px 22px;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.3s;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-container {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+      overflow: hidden;
+      padding: 4px 5px;
+    }
+
+    .sub-badge {
+      background: var(--main);
+      color: white;
+      border: 3px solid #e67676;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-family: 'Jua';
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 2px 0 #e67676;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1;
+    }
+
+    .btn-spring-pink {
+      background: #FFA8A8 !important; border-color: #FF8787 !important; color: white !important;
+      box-shadow: 0 4px 0 #FF8787 !important; text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-spring-pink:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #FF8787 !important; }
+
+    .btn-spring-blue {
+      background: #A5D8FF !important; border-color: #74C0FC !important; color: white !important;
+      box-shadow: 0 4px 0 #74C0FC !important; text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-spring-blue:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #74C0FC !important; }
+
+    .btn-spring-green {
+      background: #A5D8FF !important; border-color: #74C0FC !important; color: white !important;
+      box-shadow: 0 4px 0 #74C0FC !important; text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-spring-green:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #74C0FC !important; }
+    .btn-spring-leaf {
+      background: #B2F2BB !important; border-color: #51CF66 !important; color: #1a7a2e !important;
+      box-shadow: 0 4px 0 #51CF66 !important;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-spring-leaf:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #51CF66 !important; }
+
+    .sub-badge:hover { transform: translateY(-3px); box-shadow: 0 3px 0 #e67676; filter: brightness(1.05); }
+    .sub-badge:active { transform: translateY(1px); box-shadow: 0 2px 0 #e67676; }
+
+    .action-card {
+      background: white;
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 8px;
+      flex: 1 1 200px;
+      max-width: 280px;
+      text-align: center;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 2px 2px 0 var(--border);
+      min-height: 0;
+      justify-content: space-between;
+    }
+
+    .action-card.locked { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+    .action-card.active { border-color: var(--orange); transform: translateY(-3px); }
+
+    .card-step-num { font-size: 1.3rem; color: #FF6B6B; font-weight: 800; margin-bottom: 2px; }
+    .card-label    { font-size: 2rem; color: var(--border); margin-bottom: 8px; font-weight: 700; }
+    .card-desc     { font-family: 'Nanum Gothic'; font-size: 1.45rem; color: #444; line-height: 1.5; margin-bottom: 12px; min-height: 55px; }
+
+    .enter-btn {
+      width: 100%;
+      background: var(--yellow);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-family: 'Jua';
+      font-size: 1.55rem;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+      transition: all 0.2s;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .enter-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--border); }
+    .enter-btn.locked { background: #eee !important; color: #aaa !important; cursor: not-allowed !important; box-shadow: 0 2px 0 #ccc !important; border-color: #ddd !important; }
+
+    .correct-popup, .hint-popup {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      display: none; align-items: center; justify-content: center;
+      z-index: 1000; animation: pop-scale 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      background: rgba(0,0,0,0.4); border-radius: var(--radius);
+    }
+
+    .correct-circle, .hint-card {
+      background: rgba(255,255,255,0.98); border-radius: 30px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.3); padding: 30px; text-align: center;
+    }
+    .correct-circle { border: 10px solid var(--green); color: var(--green); width: 220px; height: 220px; border-radius: 50%; }
+    .hint-card { border: 8px solid var(--orange); width: 320px; }
+
+    @keyframes pop-scale {
+      0%   { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    .login-inner {
+      background: white; border: 4px solid var(--border);
+      border-radius: 30px; padding: 30px 35px; width: 100%; max-width: 540px;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.08);
+    }
+
+    .btn-round {
+      padding: 14px 60px; border: 3px solid var(--border); border-radius: 35px;
+      background: var(--yellow); font-family: 'Jua'; font-size: 1.6rem;
+      cursor: pointer; transition: all 0.2s; margin-top: 15px; box-shadow: 0 3px 0 var(--border);
+    }
+    .btn-round:hover { transform: scale(1.05); }
+
+    .learning-layout {
+      display: flex; flex-direction: row; gap: 18px;
+      width: 100%; margin-top: 4px; flex: 1; min-height: 0;
+      height: 710px; /* scale 방식 고정 높이 */
+    }
+
+    .recorder-side {
+      flex: 0 0 290px; width: 290px; height: 660px;
+      display: flex; justify-content: center; align-items: center;
+      background: radial-gradient(circle at center, #ffffff 0%, #f9f9fb 100%);
+      border-radius: 30px; padding: 0; border: 3px solid #eee;
+      position: relative; overflow: hidden; box-shadow: inset 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    .content-side {
+      flex: 1; display: flex; flex-direction: column; gap: 16px;
+      overflow-y: auto; padding: 0 16px; justify-content: flex-start;
+      max-width: 660px; margin: 0 auto;
+    }
+
+    .question-bubble {
+      background: #f0f8ff; border: 3px solid #cfe2f3; border-radius: 20px;
+      padding: 16px 22px; font-family: 'Jua'; font-size: 2.1rem; color: #444;
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.03); margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .prog-badge {
+      background: white; border: 3px solid var(--main); border-radius: 12px;
+      padding: 6px 18px; font-size: 1.7rem; color: var(--main);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.05); white-space: nowrap;
+    }
+
+    .feedback-banner {
+      background: linear-gradient(135deg, #FFF9DB 0%, #FFF3BF 100%);
+      border: 3px dashed #FAB005; border-radius: 20px; padding: 20px; margin-top: 15px;
+      text-align: center; font-family: 'Jua'; font-size: 1.4rem; color: #905500;
+      animation: bounceIn 0.8s ease;
+    }
+
+    @keyframes bounceIn {
+      0%   { transform: scale(0.8); opacity: 0; }
+      70%  { transform: scale(1.1); }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    .char-row { display: none; }
+
+    .bubble {
+      background: #f0f8ff; border: 4px solid #cfe2f3; border-radius: 25px;
+      padding: 15px 25px; font-family: 'Jua'; font-size: 1.8rem;
+      flex: 1; position: relative; line-height: 1.4; color: #444;
+      box-shadow: 3px 3px 0 rgba(0,0,0,0.03);
+    }
+    .char-img { display: none; }
+    .bubble::after {
+      content: ''; position: absolute; left: -15px; top: 25px;
+      border-top: 15px solid transparent; border-right: 15px solid #cfe2f3;
+      border-bottom: 15px solid transparent;
+    }
+
+    .prog-container {
+      width: 100%; height: 14px; background: #f0f0f0; border-radius: 10px;
+      border: 2px solid var(--border); overflow: hidden; margin-bottom: 12px;
+    }
+    .prog-bar { height: 100%; background: var(--main); width: 0%; transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+    .answer-options { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+
+    .answer-btn {
+      padding: 20px 12px; border: 4px solid var(--border); border-radius: 25px;
+      background: white; font-family: 'Jua'; font-size: 1.9rem; cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 4px 0 var(--border); margin-bottom: 6px; line-height: 1.2;
+    }
+    .answer-btn:hover { background-color: var(--yellow); border-color: var(--orange); transform: scale(1.02) translateY(-2px); box-shadow: 0 6px 0 var(--orange); }
+    .answer-btn:active { transform: scale(0.98) translateY(2px); box-shadow: 0 2px 0 var(--border); }
+    .answer-btn.correct { background: var(--btn-blue); color: #1976D2; border-color: #74C0FC; box-shadow: 0 2px 0 #74C0FC; }
+    .answer-btn.wrong   { background: var(--main); color: white; border-color: #c92a2a; box-shadow: 0 2px 0 #c92a2a; }
+
+    .timer-track {
+      width: 100%; height: 25px; border: 4px solid var(--border);
+      border-radius: 15px; overflow: hidden; margin-bottom: 15px; background: white;
+    }
+    .timer-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
+
+    .onboarding-image { min-height:0; object-fit:contain; border:none; box-shadow:none; display:block; }
+
+    #card-inner-content b {
+      background: linear-gradient(to top, #FFE066 45%, transparent 45%);
+      padding: 0 4px; border-radius: 4px; display: inline-block; color: #222;
+    }
+
+    .act-a { color: #FF6B6B; font-weight: 800; }
+    .act-b { color: #51CF66; font-weight: 800; }
+    .act-c { color: #339AF0; font-weight: 800; }
+
+    .input-tag { width: 100%; padding: 12px; border: 3px solid var(--border); border-radius: 12px; font-family: 'Jua'; font-size: 1.2rem; outline: none; }
+    .keyword { color: #FF6B6B; font-weight: 800; }
+
+    /* Scale 반응형: JS로 처리하므로 CSS media query 최소화 */
+    @keyframes rotate-hint {
+      0%   { transform: rotate(0deg); }
+      30%  { transform: rotate(90deg); }
+      60%  { transform: rotate(90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .action-card .card-desc b { color: #1976D2; }
+
+    .firework-particle {
+      position: fixed; width: 10px; height: 10px; border-radius: 50%;
+      pointer-events: none; z-index: 10001; animation: firework-anim 0.8s ease-out forwards;
+    }
+    @keyframes firework-anim {
+      0%   { transform: scale(1) translate(0, 0); opacity: 1; }
+      100% { transform: scale(0.3) translate(var(--tx), var(--ty)); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 세로/모바일 안내 오버레이 -->
+  <div id="rotate-overlay" style="
+    display: none;
+    position: fixed; inset: 0; z-index: 99999;
+    background: #FFF0F5;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Jua', sans-serif;
+    text-align: center;
+    padding: 30px;
+  ">
+    <div style="font-size: 4rem; margin-bottom: 20px; animation: rotate-hint 1.5s infinite;">📱</div>
+    <div style="font-size: 2rem; color: #FF8787; margin-bottom: 14px;">
+      가로로 돌려주세요!
+    </div>
+    <div style="font-family: 'Nanum Gothic'; font-size: 1.2rem; color: #888; line-height: 1.7;">
+      이 앱은 <b>가로 화면</b>에서 가장 잘 보여요.<br>
+      기기를 옆으로 돌리면 학습을 시작할 수 있어요 🎵
+    </div>
+  </div>
+
+  <div class="binder-scale-wrapper" id="binder-scale-wrapper">
+  <div class="binder-container" id="binder-container">
+    <div class="index-tabs">
+      <div class="index-tab tab-start active" id="tab-start" onclick="goTab('welcome-screen')">살펴보기</div>
+      <div class="index-tab tab-setup" id="tab-setup" onclick="state.set=1; showScreen('settings-screen');">왼손<br>연습</div>
+      <div class="index-tab tab-play"  id="tab-play"
+        onclick="if(!state.completedActs[1].includes('B')){alert('먼저 왼손 연습 B활동(지공 막기)을 완료해야 해요!');}else{state.set=2; showScreen('settings-screen');}">
+        오른손<br>연습</div>
+      <div id="tab-hands" class="index-tab tab-hands"
+        onclick="if(!state.completedActs[2].includes('B')){alert('먼저 오른손 연습(B활동)을 완료해야 해요!');}else{state.set=3; showScreen('settings-screen');}">
+        양손<br>연습</div>
+      <div id="tab-result" class="index-tab tab-result" onclick="goTab('results-screen')">기록</div>
+    </div>
+
+    <div class="binder-frame">
+      <div class="binder-header">
+        <div class="header-left">
+          <div class="grade-badge">초등학교 3학년 음악</div>
+          <div class="binder-title">리코더 첫걸음</div>
+        </div>
+        <div style="display:flex; flex-direction:row; align-items:center; gap:8px;">
+          <div id="user-display" class="sub-badge btn-spring-pink" style="display:none">학생</div>
+          <div id="level-badge" onclick="showGrowthCard()" style="display:none; font-family:'Jua'; font-size:1.2rem;
+            background:#FFF0F5; border:2px solid #FFA8A8; border-radius:20px;
+            padding:4px 14px; color:#FF8787; white-space:nowrap; cursor:pointer;">🌱 리코더 새싹</div>
+        </div>
+      </div>
+
+      <div class="binder-content">
+
+        <!-- SCREEN: WELCOME -->
+        <div id="welcome-screen" class="screen" style="position:relative; justify-content:flex-start;">
+          <!-- 콘텐츠 영역: 버튼 공간(90px) 제외하고 전체 높이 채움, 스크롤 없음 -->
+          <div id="card-inner-content"
+            style="text-align:center; width:100%; max-width:700px;
+                   height:100%; box-sizing:border-box; padding-bottom:90px;
+                   display:flex; flex-direction:column; overflow:hidden;">
+          </div>
+          <!-- 버튼 영역: 절대 위치로 항상 하단 고정 -->
+          <div style="position:absolute; bottom:0; left:0; right:0;
+                      display:flex; gap:14px; padding:10px 20px 8px;
+                      background:white;
+                      max-width:100%;">
+            <button class="btn-round btn-spring-blue"
+              style="flex:1; font-size:1.75rem; padding:14px; margin-top:0;"
+              id="card-prev-btn" onclick="prevOnboardingCard()">← 이전으로</button>
+            <button class="btn-round btn-spring-pink"
+              style="flex:1; font-size:1.75rem; padding:14px; margin-top:0;"
+              id="card-next-btn" onclick="nextOnboardingCard()">다음으로 →</button>
+          </div>
+        </div>
+
+        <!-- SCREEN: LOGIN -->
+        <div id="login-screen" class="screen" style="justify-content: flex-start; padding-top: 40px;">
+          <button class="sub-badge btn-spring-blue" style="margin-bottom: 25px;"
+            onclick="currentOnboarding=0; renderOnboarding(); showScreen('welcome-screen')">← 처음으로</button>
+          <!-- 학생 명단 로딩 상태 표시 -->
+          <div id="student-load-status" style="margin-bottom:12px; padding:8px 18px; border-radius:12px;
+            font-family:'Nanum Gothic'; font-size:1.1rem; text-align:center;
+            background:#FFF9C4; border:2px solid #FFD600; color:#7A5800;">
+            ⏳ 학생 명단 불러오는 중...
+          </div>
+          <div class="login-inner">
+            <h2 style="margin-bottom:20px; text-align:center;">👋 본인 확인</h2>
+            <div style="margin-bottom:15px;">
+              <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:8px;">이름을 선택하세요</label>
+              <select id="student-select" class="input-tag" style="font-size:1.4rem; width:100%; cursor:pointer;">
+                <option value="">-- 이름 선택 --</option>
+              </select>
+              <button id="start-with-name-btn" class="btn-round btn-spring-pink"
+                style="width:100%; margin-top:14px;"
+                onclick="startWithSelectedName()">시작하기 →</button>
+            </div>
+            <div id="name-panel" style="display:none; margin-top: 20px;">
+              <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:10px;">본인의 이름을 선택하세요</label>
+              <div id="name-options" style="display:flex; flex-direction:column; gap:12px; width:100%;"></div>
+            </div>
+            <!-- 리코더 종류 선택 -->
+            <div id="fingering-panel" style="display:none; margin-top:20px;">
+              <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:12px;">🎵 리코더 종류를 선택하세요</label>
+              <div style="display:flex; gap:12px; width:100%;">
+                <button class="btn-round" style="flex:1; margin-top:0; padding:14px 8px; font-size:1.25rem;
+                  background:#E3F2FD; border-color:#1565C0; color:#1565C0; box-shadow:0 3px 0 #1565C0;"
+                  onclick="selectFingeringAndProceed('german')">
+                  🎵 독일식(G)
+                </button>
+                <button class="btn-round" style="flex:1; margin-top:0; padding:14px 8px; font-size:1.25rem;
+                  background:#FFF8E1; border-color:#E65100; color:#E65100; box-shadow:0 3px 0 #E65100;"
+                  onclick="selectFingeringAndProceed('baroque')">
+                  🎶 바로크식(B)
+                </button>
+              </div>
+              <div style="margin-top:10px; font-family:'Nanum Gothic'; font-size:1rem;
+                color:#888; line-height:1.7; text-align:center; background:#f9f9f9;
+                border-radius:10px; padding:8px 12px;">
+                💡 <b>파(F)</b> 운지법만 달라요!<br>
+                독일식: <b style="color:#1565C0;">0+1+2+3+4</b> &nbsp;|&nbsp; 바로크식: <b style="color:#E65100;">0+1+2+3+5+6</b>
+              </div>
+            </div>
+            <button id="login-next-btn" class="btn-round btn-spring-pink" style="display:none; width:100%; margin-top:20px;" onclick="showScreen('main-menu-screen')">메뉴로 이동 →</button>
+            <!-- 진도 로딩 메시지 -->
+            <div id="progress-loading" style="display:none; margin-top:16px; text-align:center;
+              padding:12px; background:#FFF0F5; border:2px dashed #FFA8A8; border-radius:14px;
+              font-family:'Jua'; font-size:1.3rem; color:#FF8787;">
+              🌸 이전 학습 기록을 불러오는 중이에요...<br>
+              <span style="font-family:'Nanum Gothic'; font-size:1rem; color:#aaa;">잠깐만 기다려 주세요!</span>
+            </div>
+            <!-- ============================================ -->
+            <!--  ⚙️ 선생님 설정 (학생 링크로 온 경우 JS가 통째로 숨김) -->
+            <!-- ============================================ -->
+            <div id="teacher-settings-wrap" style="margin-top:20px; border-top:2px dashed #eee; padding-top:16px;">
+
+              <!-- 평소엔 이 버튼만 보임 -->
+              <button id="teacher-settings-toggle" onclick="toggleTeacherPanel()"
+                style="width:100%; padding:10px; border:2px solid #ddd; border-radius:12px;
+                background:#f7f7f7; color:#888; font-family:'Nanum Gothic'; font-size:1.1rem;
+                cursor:pointer; font-weight:bold;">
+                ⚙️ 선생님 설정
+              </button>
+
+              <!-- ⚙️ 누르면 펼쳐지는 설정 패널 (평소엔 숨김) -->
+              <div id="teacher-panel" style="display:none; margin-top:14px; padding:16px;
+                background:#F0F8FF; border:2px solid #90CAF9; border-radius:14px;">
+
+                <label style="font-family:'Nanum Gothic'; font-size:1.05rem; color:#1565C0;
+                  display:block; margin-bottom:8px; font-weight:bold;">
+                  우리 반 시트 주소 (.../exec)
+                </label>
+                <input id="exec-url-input" type="text"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  style="width:100%; padding:10px; border:2px solid #90CAF9; border-radius:10px;
+                  font-size:1rem; font-family:'Nanum Gothic'; box-sizing:border-box; margin-bottom:10px;">
+                <button onclick="connectSheet()"
+                  style="width:100%; padding:11px; border:none; border-radius:10px;
+                  background:#1565C0; color:white; font-family:'Nanum Gothic'; font-size:1.1rem;
+                  cursor:pointer; font-weight:bold;">
+                  연결하기
+                </button>
+
+                <!-- 연결 성공 후 학생 링크가 여기 나타남 (평소엔 숨김) -->
+                <div id="student-link-box" style="display:none; margin-top:14px; padding-top:14px;
+                  border-top:1px dashed #90CAF9;">
+                  <label style="font-family:'Nanum Gothic'; font-size:1.05rem; color:#1565C0;
+                    display:block; margin-bottom:8px; font-weight:bold;">
+                    학생에게 줄 링크 (복사해서 나눠주세요)
+                  </label>
+                  <input id="student-link-output" type="text" readonly
+                    style="width:100%; padding:10px; border:2px solid #90CAF9; border-radius:10px;
+                    font-size:0.95rem; font-family:'Nanum Gothic'; box-sizing:border-box; margin-bottom:10px;
+                    background:white; color:#333;">
+                  <button onclick="copyStudentLink()"
+                    style="width:100%; padding:11px; border:none; border-radius:10px;
+                    background:#51CF66; color:white; font-family:'Nanum Gothic'; font-size:1.1rem;
+                    cursor:pointer; font-weight:bold;">
+                    링크 복사하기
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: MAIN MENU -->
+        <div id="main-menu-screen" class="screen" style="justify-content: flex-start; padding-top: 14px;">
+          <div style="text-align:center; margin-bottom:20px;">
+            <h2 style="font-size:3.2rem; color:var(--main); margin-bottom:4px;">무엇을 해볼까요?</h2>
+            <p id="motivate-msg" style="font-family:'Nanum Gothic'; color:#888; font-weight:bold; font-size:1.3rem;">어제의 기록을 넘어 오늘 더 성장해봐요! 💪</p>
+          </div>
+          <!-- 메인 메뉴 카드 4개 1열 -->
+          <div class="card-container" style="flex-wrap: nowrap !important; justify-content: center; gap: 16px; overflow: visible;">
+            <div class="action-card" id="menu-intro-card" style="cursor:pointer; flex:1 1 180px; max-width:240px;"
+              onclick="showScreen('welcome-screen'); currentOnboarding=1; renderOnboarding();">
+              <div style="font-size:3.5rem;">👀</div>
+              <div class="card-label" style="font-size:1.8rem;">살펴보기</div>
+              <div class="card-desc" style="font-size:1.3rem;"><span class="keyword">리코더</span>와<br><span class="keyword">운지법</span> 알아보기</div>
+              <button class="enter-btn btn-spring-pink" id="menu-intro-btn" style="font-size:1.45rem; padding:11px;">학습 시작</button>
+            </div>
+            <div class="action-card" id="menu-left-card" style="cursor:pointer; flex:1 1 180px; max-width:240px;"
+              onclick="if(!localStorage.getItem('hasSeenIntro')) alert('먼저 살펴보기(안내)를 끝까지 읽어주세요!'); else { state.set=1; showScreen('settings-screen'); }">
+              <div style="font-size:3.5rem;" id="menu-left-icon">🖐️</div>
+              <div class="card-label" style="font-size:1.8rem;">왼손 연습</div>
+              <div class="card-desc" style="font-size:1.3rem;"><span class="keyword">시·라·솔·도·레</span><br>기본 정복</div>
+              <button class="enter-btn btn-spring-pink" id="menu-left-btn" style="font-size:1.45rem; padding:11px;">학습 시작</button>
+            </div>
+            <div class="action-card" id="menu-right-card" style="cursor:pointer; flex:1 1 180px; max-width:240px;"
+              onclick="if(!state.completedActs[1].includes('B')) alert('먼저 왼손 연습 B활동(지공 막기)을 완료해야 해요!'); else { state.set=2; showScreen('settings-screen'); }">
+              <div style="font-size:3.5rem;" id="menu-right-icon">🤚</div>
+              <div class="card-label" style="font-size:1.8rem;">오른손 연습</div>
+              <div class="card-desc" style="font-size:1.3rem;"><span class="keyword">파·미·레·도</span><br>난이도 업!</div>
+              <button class="enter-btn btn-spring-pink" id="menu-right-btn" style="font-size:1.45rem; padding:11px;">학습 시작</button>
+            </div>
+            <div class="action-card" id="menu-both-card" style="cursor:pointer; flex:1 1 180px; max-width:240px;"
+              onclick="if(!state.completedActs[2].includes('B')) alert('먼저 오른손 연습(B활동)을 완료해야 해요!'); else { state.set=3; showScreen('settings-screen'); }">
+              <div style="font-size:3.5rem;" id="menu-both-icon">🙌</div>
+              <div class="card-label" style="font-size:1.8rem;">양손 연습</div>
+              <div class="card-desc" style="font-size:1.3rem;"><span class="keyword">9개 음</span> 전체<br>종합 마스터!</div>
+              <button class="enter-btn btn-spring-green" id="menu-both-btn" style="font-size:1.45rem; padding:11px;">학습 시작</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: SETTINGS -->
+        <div id="settings-screen" class="screen">
+          <div style="background: #FFF0F5; border: 3px solid #FFA8A8; border-radius: 20px; padding: 10px 20px; margin: 0 auto 8px auto; width:100%; max-width: 570px; display:flex; flex-direction:column; align-items:center; gap:4px; box-shadow: 2px 2px 0 rgba(0,0,0,0.05);" id="set-guide-box">
+            <div style="text-align:center;">
+              <h3 id="set-guide-title" style="margin:0; font-family:'Jua'; font-size:2.2rem; color:#1976D2;">왼손 연습 (1세트)</h3>
+              <p id="set-guide-desc" style="font-family:'Nanum Gothic'; margin-top:10px; color:#444; font-size:1.2rem; line-height:1.6;">
+                <b>시, 라, 솔, 높은 도, 높은 레</b>를 배워요.<br>
+                왼손의 엄지(0번)와 검지~약지(1~3번) 구멍을<br>정확하게 막는 것이 중요해요!
+              </p>
+            </div>
+          </div>
+
+          <div class="card-container" id="dashboard-cards" style="max-width: 570px; margin: 0 auto;">
+            <div class="action-card" id="step-1">
+              <div class="card-step-num">Step 1</div>
+              <div class="card-label">운지 읽기 A</div>
+              <div class="card-desc">운지의 위치 보고<br><b>계이름</b> 맞히기</div>
+              <button class="enter-btn btn-spring-pink" onclick="reqStart('A')">시작하기</button>
+            </div>
+            <div class="action-card locked" id="step-2">
+              <div class="card-step-num">Step 2</div>
+              <div class="card-label">지공 막기 B</div>
+              <div class="card-desc">계이름에 맞게<br><b>지공</b> 막기</div>
+              <button class="enter-btn btn-spring-pink locked" id="btn-2" onclick="reqStart('B')">잠김</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: SET SELECT -->
+        <div id="set-select-screen" class="screen">
+          <h2 style="margin-bottom:10px;">📚 연주 세트</h2>
+          <p style="color:#666; font-family:'Nanum Gothic'; font-size:0.9rem; margin-bottom:20px;">원하는 단계를 선택하세요.</p>
+          <div class="card-container" style="max-width:500px;">
+            <div class="action-card" id="set1-card" onclick="selectSet(1)">
+              <div class="card-icon">🔸</div>
+              <div class="card-label">1세트</div>
+              <div class="card-status">시 라 솔 도 레</div>
+              <div id="set1-prog" style="display:flex; gap:3px; margin-top:5px;"></div>
+            </div>
+            <div class="action-card locked" id="set2-card" onclick="selectSet(2)">
+              <div class="card-icon" id="set2-ico">🔒</div>
+              <div class="card-label">2세트</div>
+              <div class="card-status">파 미 레 도</div>
+              <div id="set2-prog" style="display:flex; gap:3px; margin-top:5px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: LEARNING -->
+        <div id="learning-screen" class="screen">
+          <!-- Activity A Area -->
+          <div id="area-a" class="learning-layout">
+            <div class="recorder-side" id="recorder-container-a"></div>
+            <div class="content-side" style="margin-top:-8px;">
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:8px;">
+                <span id="timer-txt"  class="prog-badge" style="border-color:var(--blue); color:var(--blue);">00:00</span>
+                <span id="prog-txt"   class="prog-badge">1 / 10</span>
+              </div>
+              <div class="question-bubble" style="display:flex; align-items:center; gap:10px;">
+                <button class="sub-badge btn-spring-blue" style="font-size:1.1rem; padding:6px 12px;" onclick="openRef()">📖 참고하기</button>
+                <span id="char-msg" style="flex:1; white-space: nowrap;">이 운지는 어떤 계이름일까?</span>
+              </div>
+              <div class="answer-options" id="opt-a"></div>
+              <div id="hint-pane-a" class="hint-pane"></div>
+            </div>
+          </div>
+
+          <!-- Activity B Area -->
+          <div id="area-b" class="learning-layout" style="display:none;">
+            <div class="recorder-side" id="recorder-container-b"></div>
+            <div class="content-side" style="text-align:center; justify-content:flex-start; margin-top:-8px;">
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:8px;">
+                <span id="timer-txt-b" class="prog-badge" style="border-color:var(--blue); color:var(--blue);">00:00</span>
+                <span id="prog-txt-b"  class="prog-badge">1 / 10</span>
+              </div>
+              <div class="question-bubble" style="display:flex; align-items:center; gap:10px;">
+                <button class="sub-badge btn-spring-blue" style="font-size:1.1rem; padding:6px 12px;" onclick="openRef()">📖 참고하기</button>
+                <span style="flex:1; white-space: nowrap;">아래 계이름의 지공을 눌러보세요!</span>
+              </div>
+              <div style="background:white; border:3px solid var(--border); border-radius:20px; padding:24px; margin-bottom:10px;">
+                <h2 id="note-target" style="font-size:6.5rem; color:var(--main); line-height:1;">시</h2>
+              </div>
+              <button class="btn-round btn-spring-pink" style="width:100%; font-size:2.1rem; padding:22px;" onclick="checkActivityB()">정답 확인하기! →</button>
+              <div id="hint-pane-b" class="hint-pane"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN: RESULTS -->
+        <div id="results-screen" class="screen" style="flex-direction:column; align-items:center; width:100%; overflow:hidden;">
+          <!-- 고정 헤더 -->
+          <h2 style="font-family:'Jua'; font-size:2rem; color:var(--dark); margin:0 0 6px 0; flex-shrink:0;">학습 결과 📊</h2>
+
+          <!-- 스크롤 영역 -->
+          <div style="width:100%; flex:1; overflow-y:auto; padding:0 4px 4px 4px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+
+            <!-- 즉시 결과 카드 -->
+            <div id="res-immediate-card"
+              style="display:none; text-align:center; padding:12px 15px; background:white; border-radius:24px; border:4px solid var(--border); box-shadow:4px 4px 0 rgba(0,0,0,0.08); width:100%; max-width:560px;">
+              <div id="res-score" style="font-size:3.8rem; font-family:'Jua'; color:#FF8787; line-height:1;">0 / 0</div>
+              <div style="display:flex; justify-content:center; gap:30px; margin-top:8px;">
+                <div>
+                  <div id="res-acc"  style="font-size:1.6rem; font-family:'Jua'; color:var(--dark);">0%</div>
+                  <div style="font-size:0.85rem; color:#888;">정답률</div>
+                </div>
+                <div>
+                  <div id="res-time" style="font-size:1.6rem; font-family:'Jua'; color:var(--dark);">00:00</div>
+                  <div style="font-size:0.85rem; color:#888;">시간</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 연주 독려 문구 -->
+            <div id="play-encourage" style="display:none; width:100%; max-width:560px;
+              background:#FFF0F5; border:2px dashed #FFA8A8; border-radius:14px;
+              padding:10px 16px; text-align:center;
+              font-family:'Nanum Gothic'; font-size:1.05rem; color:#c94040; line-height:1.6;">
+              🎵 오늘 배운 운지로 <b>리코더를 직접 불어봐요!</b><br>
+              <span style="font-size:0.95rem; color:#888;">운지를 외우고 연주하는 것이 진짜 실력이에요.</span>
+            </div>
+            <!-- 오답 분석 -->
+            <div id="wrong-analysis" style="display:none; width:100%; max-width:560px;
+              background:white; border:3px solid #FFD43B; border-radius:20px;
+              padding:14px 18px; font-family:'Nanum Gothic';">
+              <div style="font-family:'Jua'; font-size:1.2rem; color:#905500; margin-bottom:10px;">
+                💡 이번 학습 오답 분석
+              </div>
+              <div id="wrong-analysis-content"></div>
+            </div>
+            <!-- 이전 기록 비교 피드백 -->
+            <div id="feedback-banner" class="feedback-banner" style="display:none; margin:0; width:100%; max-width:560px;">데이터를 불러오는 중...</div>
+
+            <!-- 듀얼 꺾은선 그래프 -->
+            <div id="chart-container" style="width:100%; max-width:560px; background:white; border:3px solid #eee; border-radius:24px; padding:16px; display:none;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <h3 style="font-family:'Jua'; font-size:1.3rem; color:#555; margin:0;">📈 실력 성장 그래프</h3>
+                <div style="display:flex; gap:12px; font-family:'Nanum Gothic'; font-size:0.95rem;">
+                  <span style="display:flex; align-items:center; gap:4px;">
+                    <span style="display:inline-block; width:20px; height:3px; background:#FF8787; border-radius:2px;"></span>정답률
+                  </span>
+                  <span style="display:flex; align-items:center; gap:4px;">
+                    <span style="display:inline-block; width:20px; height:3px; background:#74C0FC; border-radius:2px;"></span>시간(초)
+                  </span>
+                </div>
+              </div>
+              <div style="height:190px; position:relative;">
+                <canvas id="history-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- 최근 기록 테이블 -->
+            <div id="history-panel" style="width:100%; max-width:560px;">
+              <h3 style="font-family:'Jua'; font-size:1.3rem; color:#555; margin-bottom:8px;">📜 최근 학습 기록</h3>
+              <div id="history-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+          </div><!-- /scroll area -->
+
+          <!-- 고정 하단 버튼 -->
+          <div style="display:flex; gap:10px; width:100%; max-width:500px; padding-top:8px; padding-bottom:5px; flex-shrink:0;">
+            <button class="btn-round btn-spring-pink" style="flex:1; padding:10px; margin-top:0;" onclick="startActivity(state.activity)">다시 하기 🔄</button>
+            <button class="btn-round btn-spring-blue" style="flex:1; padding:10px; margin-top:0;" onclick="showScreen('main-menu-screen')">학습 완료! ✨</button>
+          </div>
+        </div>
+
+        <!-- SCREEN: COMPLETION -->
+        <div id="completion-screen" class="screen">
+          <h2 style="margin:20px 0;">미션 완료!</h2>
+          <div class="step-card" style="text-align:center;">
+            <p style="font-family:'Nanum Gothic'; margin-bottom:10px; font-weight:bold;">🎹 배운 음으로 연주해봐요!</p>
+            <div style="font-size:2rem; color:var(--blue); letter-spacing:5px;" id="melody-txt">시 라 솔 시</div>
+          </div>
+          <button class="btn-round btn-spring-blue" onclick="showScreen('main-menu-screen')">다음 학습하기</button>
+        </div>
+
+      </div><!-- /binder-content -->
+
+      <!-- POPUPS -->
+      <div id="correct-popup" class="correct-popup" style="pointer-events:none;">
+        <div class="correct-circle">
+          <div style="font-size:6rem;">✔️</div>
+          <div style="font-family:'Jua'; font-size:1.8rem; margin-top:-10px;">참 잘했어요!</div>
+        </div>
+      </div>
+
+      <!-- 성장카드 팝업 (첫 로그인 시 1회) -->
+      <div id="growth-card-popup" class="hint-popup" style="display:none; z-index:20002;">
+        <div class="hint-card" style="width:480px; max-width:96%; padding:0; border:none;
+          border-radius:28px; overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,0.2);">
+          <!-- 헤더 -->
+          <div style="background:linear-gradient(135deg,#FF8787,#FFA8A8); padding:18px 20px; text-align:center;">
+            <div style="font-size:2.4rem; margin-bottom:4px;">🌸</div>
+            <div style="font-family:'Jua'; font-size:1.8rem; color:white; text-shadow:1px 1px 0 rgba(0,0,0,0.1);">나의 리코더 성장 이름표</div>
+            <div style="font-family:'Nanum Gothic'; font-size:1rem; color:rgba(255,255,255,0.85); margin-top:4px;">
+              학습을 완료하면 이름표가 바뀌어요!
+            </div>
+          </div>
+          <!-- 단계 목록 -->
+          <div style="padding:16px 20px; background:white;">
+            <div id="growth-card-levels" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+            <button class="btn-round btn-spring-pink" style="width:100%; font-size:1.4rem; padding:13px; margin-top:0;"
+              onclick="closeGrowthCard()">도전 시작! 🎵</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="hint-popup" class="hint-popup">
+        <div class="hint-card" style="width:580px; max-width:96%; padding:20px 24px;">
+          <div style="font-family:'Jua'; font-size:1.5rem; color:var(--orange); margin-bottom:12px;">💡 이렇게 한번 해볼까요?</div>
+          <!-- 힌트 텍스트 + 리코더 이미지 나란히 -->
+          <div style="display:flex; gap:16px; align-items:center; margin-bottom:16px;">
+            <div id="hint-recorder-wrap" style="flex:0 0 150px; height:460px; border-radius:16px;
+              background:#f9f9f9; border:2px solid #eee; overflow:hidden; display:none;">
+            </div>
+            <div id="hint-msg" style="flex:1; font-family:'Nanum Gothic'; font-size:1.15rem;
+              color:#444; line-height:1.8;"></div>
+          </div>
+          <button class="btn-round btn-spring-pink" style="width:100%; margin-top:0;" onclick="hideHint()">확인했어요!</button>
+        </div>
+      </div>
+
+      <div id="settings-popup" class="hint-popup" style="display:none; z-index:1001;">
+        <div class="hint-card" style="border-color:var(--green); width:480px;">
+          <div style="font-size:3.5rem; margin-bottom:10px;">⚙️</div>
+          <div style="font-family:'Jua'; font-size:1.8rem; color:var(--dark); margin-bottom:10px;">오늘의 학습 설정</div>
+          <p style="font-family:'Nanum Gothic'; color:#666; font-size:1rem; margin-bottom:20px;">연습할 문항 수를 선택하세요!</p>
+          <div style="display:flex; justify-content:center; gap:15px; margin-bottom:25px; width:100%;">
+            <button class="btn-round" id="pop-cnt-10" style="width:90px; height:90px; border-radius:50%; padding:0; font-size:1.4rem; display:flex; align-items:center; justify-content:center;" onclick="selectCount(10)">10개</button>
+            <button class="btn-round" id="pop-cnt-15" style="width:90px; height:90px; border-radius:50%; padding:0; font-size:1.4rem; display:flex; align-items:center; justify-content:center;" onclick="selectCount(15)">15개</button>
+            <button class="btn-round" id="pop-cnt-20" style="width:90px; height:90px; border-radius:50%; padding:0; font-size:1.4rem; display:flex; align-items:center; justify-content:center;" onclick="selectCount(20)">20개</button>
+          </div>
+          <div style="display:flex; gap:12px; width:100%; margin-top:20px;">
+            <button class="btn-round btn-spring-pink" style="flex:1.5; font-size:1.5rem; padding:15px; margin-top:0;" onclick="confirmStart()">학습 시작하기</button>
+            <button class="btn-round btn-spring-blue" style="flex:1; font-size:1.5rem; padding:15px; margin-top:0;" onclick="hideSettings()">닫기</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ref-modal" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.65); z-index:20000; align-items:center; justify-content:center; border-radius:var(--radius);">
+        <div id="ref-modal-inner" style="background:#ffffff; border:3px solid #4A4A4A; border-radius:20px; padding:22px 28px; max-width:820px; width:95%; max-height:92%; overflow-y:auto; position:relative; box-shadow:4px 4px 0 rgba(0,0,0,0.15); display:flex; flex-direction:column;">
+          <button onclick="closeRef()" style="position:absolute; top:12px; right:14px; width:34px; height:34px; border-radius:50%; cursor:pointer; line-height:1; display:flex; align-items:center; justify-content:center;" class="btn-spring-pink">✕</button>
+          <h3 id="ref-title" style="margin-bottom:4px; font-family:'Jua'; font-size:1.9rem; color:#4A4A4A;">📖 리코더 운지표</h3>
+          <p style="font-family:'Nanum Gothic'; font-size:1.15rem; color:#888; margin-bottom:8px; border-bottom:2px dashed #eee; padding-bottom:7px;">
+            구멍번호: <b>0</b>=왼손엄지(뒤) · <b>1·2·3</b>=왼손 · <b>4·5·6·7</b>=오른손</p>
+          <div id="ref-fingering-banner" style="margin-bottom:8px; padding:7px 14px;
+            border-radius:12px; font-family:'Nanum Gothic'; font-size:1.05rem; text-align:center;">
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-family:'Nanum Gothic'; font-size:1.1rem;">
+            <thead>
+              <tr style="background:#FFE3E3;">
+                <th style="padding:7px 8px; text-align:center; border-radius:12px 0 0 0; font-family:'Jua'; font-size:1.3rem; width:28%;">계이름</th>
+                <th style="padding:7px 8px; text-align:center; border-radius:0 12px 0 0; font-family:'Jua'; font-size:1.3rem;">막는 구멍 · 손가락</th>
+              </tr>
+            </thead>
+            <tbody id="ref-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="step-complete-modal" class="hint-popup" style="display:none; z-index:20001;">
+        <div class="hint-card" style="border-width:0; width:640px; max-width:96%; padding:0; overflow:hidden; background:white; border-radius:30px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+          <div style="background:linear-gradient(135deg, #FF8787 0%, #FFA8A8 100%); padding:24px 20px; text-align:center; position:relative;">
+            <div id="complete-badge-emoji" style="font-size:4rem; filter:drop-shadow(0 4px 8px rgba(0,0,0,0.15));">🌟</div>
+            <h2 id="complete-title-text" style="font-family:'Jua'; font-size:3rem; color:white; margin-top:6px; text-shadow:2px 2px 0 rgba(0,0,0,0.1);">참 잘했어요!</h2>
+            <!-- 칭호 상승 표시 -->
+            <div id="level-up-banner" style="display:none; margin-top:10px;
+              background:rgba(255,255,255,0.25); border-radius:20px; padding:10px 18px;
+              font-family:'Jua'; font-size:1.3rem; color:white; line-height:1.6;">
+              ✨ <span id="level-up-text">칭호 획득!</span><br>
+              <span id="level-up-msg" style="font-family:'Nanum Gothic'; font-size:1.05rem;
+                opacity:0.9;"></span>
+            </div>
+          </div>
+          <div style="padding:22px 28px; text-align:center;">
+            <p id="complete-msg-text" style="font-family:'Nanum Gothic'; color:#555; font-size:1.35rem; line-height:1.5; margin-bottom:16px; font-weight:bold;">방금 배운 운지법을 아주 잘 이해했군요!</p>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:16px;">
+              <div style="background:#FFF0F5; padding:10px 5px; border-radius:15px; border:2px solid #FFE3E3;">
+                <div style="font-size:1.5rem; margin-bottom:3px;">🎯</div>
+                <div style="font-size:0.95rem; color:#888; margin-bottom:2px;">성적</div>
+                <div id="pop-res-score" style="font-family:'Jua'; font-size:1.6rem; color:var(--main);">0 / 0</div>
+              </div>
+              <div style="background:#F0F8FF; padding:10px 5px; border-radius:15px; border:2px solid #E3F2FD;">
+                <div style="font-size:1.5rem; margin-bottom:3px;">📈</div>
+                <div style="font-size:0.95rem; color:#888; margin-bottom:2px;">정답률</div>
+                <div id="pop-res-acc" style="font-family:'Jua'; font-size:1.6rem; color:#1976D2;">0%</div>
+              </div>
+              <div style="background:#FDFBD4; padding:10px 5px; border-radius:15px; border:2px solid #FCF8B4;">
+                <div style="font-size:1.5rem; margin-bottom:3px;">⏱️</div>
+                <div style="font-size:0.95rem; color:#888; margin-bottom:2px;">시간</div>
+                <div id="pop-res-time" style="font-family:'Jua'; font-size:1.6rem; color:#905500;">00:00</div>
+              </div>
+            </div>
+            <div style="background:#f9f9f9; padding:14px 16px; border-radius:15px; text-align:left; margin-bottom:14px; border-left:6px solid #FF8787;">
+              <div style="font-family:'Jua'; font-size:1.25rem; color:#FF8787; margin-bottom:5px;">💡 선생님의 한마디</div>
+              <div id="complete-edu-comment" style="font-family:'Nanum Gothic'; font-size:1.1rem; color:#666; line-height:1.5;">
+                지공을 막을 때 손가락 사이로 바람이 새지 않게 꾹 누르는 것이 맑은 소리의 비결이에요!
+              </div>
+            </div>
+            <!-- 연주 독려 문구 -->
+            <div style="background:#FFF0F5; border:2px dashed #FFA8A8; border-radius:14px;
+              padding:12px 16px; margin-bottom:16px; text-align:center;
+              font-family:'Nanum Gothic'; font-size:1.15rem; color:#c94040; line-height:1.6;">
+              🎵 배운 운지로 <b>리코더를 직접 불어봐요!</b><br>
+              <span style="font-size:1.05rem; color:#888;">머릿속으로 외운 운지를 손가락으로 직접 연주해봐요.</span>
+            </div>
+            <div style="display:flex; gap:12px; width:100%;">
+              <button id="complete-next-btn" class="btn-round btn-spring-pink" style="flex:1.5; font-size:1.5rem; padding:15px; margin-top:0;" onclick="goToNextStep()">다음 단계 도전! →</button>
+              <button class="btn-round btn-spring-blue" style="flex:1; font-size:1.3rem; padding:12px; margin-top:0;" onclick="hideStepComplete()">닫기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /binder-frame -->
+  </div><!-- /binder-container -->
+  </div><!-- /binder-scale-wrapper -->
+
+  <script>
+    // =============================================
+    //  ONBOARDING
+    // =============================================
+    const ONBOARDING_CARDS = [
+      {
+        title: `리코더 첫걸음`,
+        body:  `<div style="text-align:center;font-size:2.2rem;padding:14px 0;line-height:1.7;">리코더와 함께<br><b>즐거운 음악 여행</b>을<br>떠나볼까?</div>`
+      },
+      {
+        title: `리코더를 살펴봐요`,
+        body:  `<img src="https://lh3.googleusercontent.com/u/0/d/1UcovZkK_V3R3heGBO14m808g9ty0Glk3" class="onboarding-image"><div style="background:#EBFBEE;border:2px dashed #8CE99A;border-radius:14px;padding:14px 18px;font-size:1.45rem;line-height:1.85;text-align:left;"><div style="margin-bottom:6px;">🌿 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">왼손(위)</span>: 0 ~ 3번 &nbsp;|&nbsp; <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">오른손(아래)</span>: 4 ~ 7번</div><div style="margin-bottom:6px;">🌿 이 앱은 <b style="color:#2f9e44;">독일식(G) 리코더</b> 운지법을 사용해요.</div></div>`
+      },
+      {
+        title: `손가락 번호를 알아봐요`,
+        body:  `<img src="https://lh3.googleusercontent.com/d/10_Yje-m0r1F6Qgu6bwuWDGbQF6Hc-nr5" class="onboarding-image"><div style="background:#EBFBEE;border:2px dashed #8CE99A;border-radius:14px;padding:14px 18px;font-size:1.45rem;line-height:1.85;text-align:left;"><div style="margin-bottom:6px;">🌿 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">0번</span>: 왼손 엄지 (리코더 뒷면)</div><div style="margin-bottom:6px;">🌿 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">1~3번</span>: 왼손 검지·중지·약지</div><div style="margin-bottom:6px;">🌿 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">4~7번</span>: 오른손 검지·중지·약지·새끼</div></div>`
+      },
+      {
+        title: `리코더를 바르게 잡아요`,
+        body:  `<img src="https://lh3.googleusercontent.com/d/1b5d9eQ7RdAqa4f2leCeH33EChikp8R6g" class="onboarding-image"><div style="background:#EBFBEE;border:2px dashed #8CE99A;border-radius:14px;padding:14px 18px;font-size:1.45rem;line-height:1.85;text-align:left;"><div style="margin-bottom:6px;">🌿 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">왼손을 위쪽</span>, <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">오른손을 아래쪽</span>에 두어요.</div><div style="margin-bottom:6px;">🌿 손가락에 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">힘을 빼고</span> 유연하게 운지해요.</div></div>`
+      },
+      {
+        title: `구멍을 꾹 눌러요`,
+        body:  `<div style="background:#EBFBEE;border:2px dashed #8CE99A;border-radius:14px;padding:14px 18px;font-size:1.45rem;line-height:1.85;text-align:left;"><div style="margin-bottom:6px;">🌿 손가락 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">마지막 마디의 말랑한 살</span>로 꾹 눌러요.</div><div style="margin-bottom:6px;">🌿 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">바람이 새지 않아야</span> 예쁜 소리가 나요.</div></div>`
+      },
+      {
+        title: `텅잉으로 소리 내요`,
+        body:  `<div style="background:#EBFBEE;border:2px dashed #8CE99A;border-radius:14px;padding:14px 18px;font-size:1.45rem;line-height:1.85;text-align:left;"><div style="margin-bottom:6px;">🌿 혀끝을 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">윗니 뒷부분</span>에 두었다 떼면서 소리 내요.</div><div style="margin-bottom:6px;">🌿 <span style="font-size:1.6rem;color:#2f9e44;font-weight:bold;">"두~"</span> 하고 텅잉으로 소리 내어 봐요!</div></div>`
+      },
+      {
+        title: `낮은음은 부드럽게 불어요`,
+        body:  `<div style="background:#EBFBEE;border:2px dashed #8CE99A;border-radius:14px;padding:14px 18px;font-size:1.45rem;line-height:1.85;text-align:left;"><div style="margin-bottom:6px;">🌿 구멍을 잘 막아 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">바람이 새지 않게</span> 해요.</div><div style="margin-bottom:6px;">🌿 숨을 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">세게 내뱉지 말고</span> 깊고 부드럽게 불어요.</div><div style="margin-bottom:6px;">🌿 안정된 호흡으로 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">여리게</span> 내뱉어요.</div></div>`
+      },
+      {
+        title: `이렇게 공부해요`,
+        body:  `<div style="background:#E3F2FD;border:2px dashed #74C0FC;border-radius:14px;padding:14px 18px;font-size:1.45rem;line-height:1.85;text-align:left;"><div style="margin-bottom:6px;">✨ <span style="color:#FF8787;font-weight:bold;">🎯 활동 A</span>: 운지를 보고 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">계이름</span>을 읽어요!</div><div style="margin-bottom:6px;">✨ <span style="color:#1976D2;font-weight:bold;">🎹 활동 B</span>: 계이름에 맞게 <span style="background:linear-gradient(to top,#FFE066 42%,transparent 42%);font-weight:bold;padding:0 3px;">지공</span>을 막아요!</div></div><div style="margin-top:10px;text-align:center;font-size:1.35rem;color:#888;font-family:Nanum Gothic;">모든 문제를 맞히면 <b>다음 단계</b>가 열려요! 🌸</div>`
+      },
+      {
+        title: `🌱 나의 리코더 성장 이름표`,
+        body:  `__GROWTH_CARD__`
+      },
+    ];
+
+    let currentOnboarding = 0;
+
+    function renderOnboarding() {
+      const card = ONBOARDING_CARDS[currentOnboarding];
+      const content = document.getElementById('card-inner-content');
+
+      // 성장 이름표 카드: LEVEL_DESC 기반으로 완전 동적 생성
+      let body = card.body;
+      if (body === '__GROWTH_CARD__') {
+        const lv = getCurrentLevel();
+        const items = LEVEL_DESC.map(d => {
+          const isCurrent = d.title === lv.title;
+          const isDone    = d.done();
+          const bg     = isCurrent ? '#FFF0F5' : isDone ? '#EBFBEE' : '#fafafa';
+          const border = isCurrent ? '#FFA8A8' : isDone ? '#8CE99A' : '#eee';
+          const color  = isCurrent ? '#FF8787' : isDone ? '#2f9e44' : '#bbb';
+          const now    = isCurrent ? `<span style="font-family:'Nanum Gothic';font-size:1.1rem;color:#aaa;margin-left:10px;">← 지금 여기!</span>` : '';
+          return `<div style="flex:1; display:flex; align-items:center; gap:12px; padding:0 18px;
+              background:${bg}; border:2px solid ${border}; border-radius:14px; min-height:0;">
+            <span style="font-size:1.8rem;flex-shrink:0;">${d.emoji}</span>
+            <span style="font-family:'Jua';font-size:1.45rem;color:${color};">
+              ${d.title}
+              <span style="font-family:'Nanum Gothic';font-size:1.15rem;color:#999;font-weight:normal;">&nbsp;(${d.desc})</span>
+            </span>${now}
+          </div>`;
+        }).join('');
+        body = `
+          <div style="flex-shrink:0; font-family:'Nanum Gothic';font-size:1.1rem;color:#555;line-height:1.5;margin-bottom:8px;text-align:center;">
+            학습을 완료할수록 <b style="color:#FF8787;">이름표가 바뀌어요!</b>
+            <span style="font-size:0.95rem;color:#888;margin-left:4px;">🏅 끝까지 도전해봐요!</span>
+          </div>
+          <div style="flex:1; min-height:0; display:flex; flex-direction:column; gap:8px;">${items}</div>`;
+      }
+
+      const hasImage = body.includes('onboarding-image');
+      const titleStyle = (currentOnboarding === 0)
+        ? 'flex-shrink:0; margin-bottom:16px; color:var(--main); font-size:5.2rem; font-weight:900; letter-spacing:-2px; line-height:1.1;'
+        : hasImage
+          ? 'flex-shrink:0; margin-bottom:8px; color:var(--main); font-size:3.1rem; font-weight:900; letter-spacing:-1px;'
+          : 'flex-shrink:0; margin-bottom:14px; color:var(--main); font-size:3.1rem; font-weight:900; letter-spacing:-1px;';
+
+      // 이미지가 있는 카드: 이미지(flex:1)와 텍스트 박스(flex-shrink:0) 분리
+      // → 래퍼 없이 이미지에 직접 flex:1 → 위아래 여백 없이 꽉 채움
+      let layoutBody = body;
+      if (body.includes('onboarding-image')) {
+        const imgMatch = body.match(/<img[^>]+>/);
+        if (imgMatch) {
+          // 기존 img 스타일 제거 후 flex:1 직접 적용
+          const imgTag = imgMatch[0]
+            .replace(/\s*style="[^"]*"/, '')
+            .replace('<img ', '<img style="flex:1; min-height:0; width:100%; object-fit:contain; display:block;" ');
+          let textPart = body.replace(imgMatch[0], '').trim()
+            .replace(/padding:\s*14px\s*18px/g, 'padding:7px 14px')
+            .replace(/line-height:\s*1\.85/g,   'line-height:1.5')
+            .replace(/font-size:\s*1\.45rem/g,  'font-size:1.45rem')
+            .replace(/margin-bottom:\s*6px/g,   'margin-bottom:3px');
+          layoutBody = `
+            ${imgTag}
+            ${textPart ? `<div style="flex-shrink:0; margin-top:4px;">${textPart}</div>` : ''}
+          `;
+        }
+      }
+
+      content.innerHTML = `
+        <h2 style="${titleStyle}">${card.title}</h2>
+        <div style="flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden;
+                    font-family:'Nanum Gothic'; line-height:1.6; color:#555; font-size:1.43rem;">${layoutBody}</div>
+      `;
+      // 모든 살펴보기 카드는 동일한 높이(medium) 유지 → 버튼 위치 일정
+      const binder = document.querySelector('.binder-container');
+      binder.classList.remove('tall', 'standard', 'medium', 'compact');
+      binder.classList.add('medium');
+
+      const isStartCard = (currentOnboarding === 0);
+      const isManualExploreStart = (currentOnboarding === 1 && localStorage.getItem('hasSeenIntro'));
+      const prevBtn = document.getElementById('card-prev-btn');
+      prevBtn.style.display = (isStartCard || isManualExploreStart) ? 'none' : 'block';
+
+      const nextBtn = document.getElementById('card-next-btn');
+      if (currentOnboarding === 0) {
+        nextBtn.className = 'btn-round btn-spring-pink';
+        nextBtn.innerText = '로그인하여 시작하기 👤';
+      } else if (currentOnboarding === ONBOARDING_CARDS.length - 1) {
+        nextBtn.className = 'btn-round btn-spring-pink';
+        nextBtn.innerText = '확인 완료!';
+      } else {
+        nextBtn.className = 'btn-round btn-spring-pink';
+        nextBtn.innerText = '다음으로 →';
+      }
+    }
+
+    function nextOnboardingCard() {
+      if (currentOnboarding === 0) { showScreen('login-screen'); return; }
+      if (currentOnboarding < ONBOARDING_CARDS.length - 1) {
+        currentOnboarding++;
+        renderOnboarding();
+      } else {
+        localStorage.setItem('hasSeenIntro', 'true');
+        showScreen('main-menu-screen');
+      }
+    }
+
+    function prevOnboardingCard() {
+      if (currentOnboarding > 0) { currentOnboarding--; renderOnboarding(); }
+    }
+
+    // =============================================
+    //  INIT
+    // =============================================
+    // ── 세로/모바일 안내 오버레이 ──
+    function checkOrientation() {
+      const overlay   = document.getElementById('rotate-overlay');
+      const wrapper   = document.getElementById('binder-scale-wrapper');
+      if (!overlay || !wrapper) return;
+
+      const isMobile  = window.innerWidth <= 650 || window.innerHeight <= 650;
+      const isPortrait = window.innerHeight > window.innerWidth;
+
+      if (isMobile && isPortrait) {
+        overlay.style.display = 'flex';
+        wrapper.style.display = 'none';
+      } else {
+        overlay.style.display = 'none';
+        wrapper.style.display = 'block';
+        applyScale();
+      }
+    }
+
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 100));
+
+    // ── Scale 반응형: 뷰포트 크기에 맞게 균등 축소 ──
+    const BASE_W = 1100;
+    const BASE_H = 820;
+
+    function applyScale() {
+      const wrapper = document.getElementById('binder-scale-wrapper');
+      const container = document.getElementById('binder-container');
+      if (!wrapper || !container) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // 현재 컨테이너 높이 (tall/standard/medium)
+      const curH = parseInt(getComputedStyle(container).height) || BASE_H;
+
+      const scaleX = vw / (BASE_W + 110);
+      const scaleY = vh / (curH + 10);
+      const scale  = Math.min(scaleX, scaleY); // 최대 제한 없음 → 화면 꽉 채움
+
+      wrapper.style.transform = `scale(${scale})`;
+      wrapper.style.width  = BASE_W + 'px';
+      wrapper.style.height = curH + 'px';
+    }
+
+    window.addEventListener('resize', applyScale);
+
+    // showScreen 호출 후 scale 재적용
+    const _origShowScreen = null; // 아래 showScreen 정의 후 연결
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      checkOrientation();
+      showScreen('welcome-screen');
+      currentOnboarding = 0;
+      renderOnboarding();
+      updateMainMenu();
+      hideTeacherMenuForStudent();   // 학생용 링크(#c=)면 ⚙️ 선생님 메뉴 먼저 제거
+      await loadStudents();          // (명단 로드가 느려도 메뉴는 이미 숨겨진다)
+    });
+
+    // 드롭다운에 학생 명단(STUDENTS)을 채우는 함수
+    function fillStudentDropdown() {
+      const sel = document.getElementById('student-select');
+      if (!sel) return;
+      // 기존 목록 비우고 첫 안내 옵션만 남기기
+      sel.innerHTML = '<option value="">-- 이름 선택 --</option>';
+      // STUDENTS = { "1":"학생1", "2":"학생2", ... } 형태를 번호 순으로 정렬해 채움
+      const entries = Object.entries(STUDENTS)
+        .sort((a, b) => Number(a[0]) - Number(b[0]));
+      entries.forEach(([id, name]) => {
+        const opt = document.createElement('option');
+        opt.value = id;       // 값에는 번호(예: "1")
+        opt.textContent = name; // 화면에는 이름(예: "학생1")
+        sel.appendChild(opt);
+      });
+    }
+
+    function updateLoadStatus(msg, color) {
+      const el = document.getElementById('student-load-status');
+      if (el) { el.innerHTML = msg; el.style.background = color.bg; el.style.borderColor = color.border; el.style.color = color.text; }
+    }
+
+    // ============================================================
+    //  만능 통신 창구 (callServer)
+    //  상황에 맞게 통신 방법을 알아서 고르는 함수.
+    //   [A] 앱이 시트 안에 있으면 → google.script.run (집안 인터폰)
+    //   [B] #c= 주소나 저장된 주소가 있으면 → fetch (전화/우편)
+    //   [C] 둘 다 없으면 → 데모 모드 (통신 안 함)
+    //  ※ 지금은 "만들어만" 둔 상태. 아직 아무 곳에서도 부르지 않음.
+    // ============================================================
+    function callServer(fnName, args) {
+      // fnName: 부를 시트 함수 이름 (예: 'getStudents')
+      // args  : 그 함수에 넘길 값 배열 (예: [학번, 이름])
+      return new Promise((resolve, reject) => {
+
+        // [A] 집안 인터폰이 있으면 (앱이 시트 안에서 열림)
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)   // 성공하면 resolve로 결과 전달
+            .withFailureHandler(reject);   // 실패하면 reject로 오류 전달
+          runner[fnName].apply(runner, args || []);  // 시트 함수 실행
+
+        // [B] 전화번호(exec 주소)가 있으면 → 다른 도메인이라 script 태그(JSONP)로 통신
+        //     (fetch로 직접 부르면 브라우저 보안(CORS)에 막힌다.)
+        } else if (getExecUrl()) {
+          const url = getExecUrl();
+          const isRead = (fnName === 'getStudents' || fnName === 'getProgress');
+
+          // 저장 요청인데 내용이 길면 주소 길이 제한에 걸릴 수 있어 본문으로 보낸다.
+          const argsStr = JSON.stringify(args || []);
+          if (!isRead && argsStr.length > 6000 && typeof fetch === 'function') {
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ fn: fnName, args: args || [] })
+            })
+              .then(res => res.json())
+              .then(resolve)
+              .catch(reject);
+            return;
+          }
+
+          // 그 외에는 script 태그(JSONP)로 부른다. 읽기·저장 모두 이 방식.
+          const cbName = '__rec_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+          let done = false;
+          const timer = setTimeout(() => {
+            if (done) return;
+            cleanup();
+            reject(new Error('서버 응답 시간 초과'));
+          }, 15000);
+          function cleanup() {
+            done = true;
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            if (script && script.parentNode) script.parentNode.removeChild(script);
+          }
+          window[cbName] = (data) => { cleanup(); resolve(data); };
+
+          let q = url + (url.indexOf('?') === -1 ? '?' : '&')
+                + 'fn=' + encodeURIComponent(fnName)
+                + '&callback=' + encodeURIComponent(cbName);
+          if (fnName === 'getProgress' && args && args[0] != null) {
+            q += '&id=' + encodeURIComponent(args[0]);
+          }
+          if (!isRead) {
+            q += '&args=' + encodeURIComponent(argsStr);
+          }
+          const script = document.createElement('script');
+          script.src = q;
+          script.onerror = () => { if (!done) { cleanup(); reject(new Error('연결 실패')); } };
+          document.body.appendChild(script);
+
+        // [C] 둘 다 없으면 → 데모 모드
+        } else {
+          reject(new Error('DEMO_MODE'));  // "지금 데모라 통신 안 됨"
+        }
+      });
+    }
+
+    // 전화번호(exec 주소)를 찾아 주는 도우미
+    function getExecUrl() {
+      // ① 주소 뒤 #c=... 에 붙어 있으면 그것을 사용 (학생용 링크)
+      const hash = location.hash;
+      if (hash.startsWith('#c=')) {
+        return decodeURIComponent(hash.slice(3));  // '#c=' 뒤의 주소만 꺼냄
+      }
+      // ② 없으면 기기 서랍에 저장된 주소를 사용 (선생님이 입력해 둔 것)
+      return localStorage.getItem('recorder_exec_url') || '';
+    }
+
+    // ============================================================
+    //  ⚙️ 선생님 설정 메뉴 기능 (버튼 3개에 연결)
+    // ============================================================
+
+    // ① ⚙️ 버튼: 설정 패널 펼치기/접기 (토글 스위치)
+    function toggleTeacherPanel() {
+      const panel = document.getElementById('teacher-panel');
+      if (!panel) return;
+      // 지금 숨겨져 있으면 펼치고, 보이면 접는다
+      panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+    }
+
+    // ② [연결하기] 버튼: 시트 주소 저장 + 학생 링크 생성
+    function connectSheet() {
+      // 1단계: 입력칸에서 주소 꺼내기 (앞뒤 공백 제거)
+      const url = document.getElementById('exec-url-input').value.trim();
+
+      // 주소가 비었거나 '/exec'가 없으면 잘못된 주소
+      if (!url || !url.includes('/exec')) {
+        alert('올바른 시트 주소(.../exec)를 입력해 주세요!');
+        return;
+      }
+
+      // 2단계: 되는 주소인지 먼저 확인한다. (틀린 주소가 저장돼 남지 않게)
+      const btn = document.querySelector('[onclick="connectSheet()"]');
+      if (btn) { btn.disabled = true; btn.textContent = '연결 확인 중...'; }
+
+      const cbName = '__rec_test_' + Date.now();
+      let done = false;
+      const script = document.createElement('script');
+      const finish = (ok) => {
+        if (done) return; done = true;
+        try { delete window[cbName]; } catch (e) {}
+        if (script.parentNode) script.parentNode.removeChild(script);
+        if (btn) { btn.disabled = false; btn.textContent = '연결하기'; }
+        if (!ok) { alert('연결이 안 됐어요. 주소와 배포 권한(모든 사용자)을 확인해 주세요.'); return; }
+
+        // 확인됐으니 저장하고 학생용 링크를 만든다.
+        localStorage.setItem('recorder_exec_url', url);
+        const appUrl = location.origin + location.pathname;
+        const studentLink = appUrl + '#c=' + encodeURIComponent(url);
+        document.getElementById('student-link-output').value = studentLink;
+        document.getElementById('student-link-box').style.display = 'block';
+        const bar = document.getElementById('__demoBar');
+        if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+        alert('연결됐어요! 아래 학생 링크를 복사해 나눠주세요.');
+      };
+      const timer = setTimeout(() => finish(false), 12000);
+      window[cbName] = (data) => { clearTimeout(timer); finish(data && typeof data === 'object'); };
+      script.src = url + (url.indexOf('?') === -1 ? '?' : '&')
+                 + 'fn=getStudents&callback=' + encodeURIComponent(cbName);
+      script.onerror = () => { clearTimeout(timer); finish(false); };
+      document.body.appendChild(script);
+    }
+
+    // ③ [링크 복사하기] 버튼: 학생 링크를 클립보드에 복사
+    function copyStudentLink() {
+      const link = document.getElementById('student-link-output').value;
+      navigator.clipboard.writeText(link)
+        .then(() => alert('링크가 복사됐어요! 학생에게 붙여넣어 주세요.'))
+        .catch(() => alert('복사에 실패했어요. 링크를 길게 눌러 직접 복사해 주세요.'));
+    }
+
+    // ============================================================
+    //  학생일 때 ⚙️ 선생님 메뉴를 화면에서 완전히 제거
+    //  - 주소 뒤에 #c= 가 있으면 = 학생용 링크로 접속한 것
+    //  - remove()로 DOM에서 통째로 삭제 (숨기기 아님 → 개발자도구로도 못 찾음)
+    // ============================================================
+    function hideTeacherMenuForStudent() {
+      // 주소 뒷부분(#c=...)이 '#c='로 시작하면 학생용 링크로 온 것
+      if (location.hash.startsWith('#c=')) {
+        const wrap = document.getElementById('teacher-settings-wrap');
+        if (wrap) {
+          wrap.remove();   // ⚙️ 메뉴 상자를 통째로 제거 (안의 버튼·입력칸 모두 함께 사라짐)
+        }
+      }
+    }
+
+    async function loadStudents() {
+      // 부품 1: 로딩 배너 (항상 먼저 표시)
+      updateLoadStatus('⏳ 학생 명단 불러오는 중...', {bg:'#FFF9C4', border:'#FFD600', text:'#7A5800'});
+
+      try {
+        // 만능 창구에게 명단 심부름을 맡기고, 올 때까지 기다림
+        const data = await callServer('getStudents');
+        console.log('✅ getStudents 수신:', data);
+
+        // 부품 2·3·4: 명단이 정상적으로 왔을 때
+        if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+          STUDENTS = data;
+          fillStudentDropdown();   // 명단을 받으면 드롭다운 채우기
+          updateLoadStatus(`✅ 학생 명단 준비 완료 (${Object.keys(STUDENTS).length}명)`, {bg:'#EBFBEE', border:'#51CF66', text:'#1a7a2e'});
+          setTimeout(() => {       // 성공 시 2초 후 배너 숨김
+            const el = document.getElementById('student-load-status');
+            if (el) el.style.display = 'none';
+          }, 2000);
+
+        // 부품 5: 명단이 비어 있을 때
+        } else {
+          updateLoadStatus('⚠️ 명단이 비어 있어요. 시트를 확인해 주세요.', {bg:'#FFF3BF', border:'#FAB005', text:'#7A5800'});
+        }
+
+      } catch (err) {
+        // 부품 7: 데모 모드 (인터폰도 전화번호도 없음 → callServer가 DEMO_MODE 던짐)
+        if (err && err.message === 'DEMO_MODE') {
+          state.isDemo = true;
+          STUDENTS = {};
+          for (let i = 1; i <= 30; i++) {
+            STUDENTS[i] = '학생' + i;   // {1:'학생1', ... 30:'학생30'}
+          }
+          fillStudentDropdown();         // 드롭다운에 학생1~30 채우기
+          updateLoadStatus('🍽️ 무료 체험 모드 — 학생을 골라 바로 시작해 보세요! (기록은 이 기기에만 저장돼요)',
+            {bg:'#E3F2FD', border:'#74C0FC', text:'#1565C0'});
+
+        // 부품 6: 진짜 오류일 때 (권한 미승인 등)
+        } else {
+          console.error('❌ getStudents 실패:', err);
+          updateLoadStatus('❌ 명단 로드 실패 — GAS에서 getStudents() 함수를 먼저 직접 실행해 권한을 승인해 주세요.', {bg:'#FFE3E3', border:'#FF8787', text:'#c92a2a'});
+        }
+      }
+    }
+
+    // =============================================
+    //  CONFIG & DATA
+    // =============================================
+    const ALL_NOTES = [
+      { id: 'D5', name: '높은 레', set: 1, holes: [2],             halfThumb: false, freq: 587.33 },
+      { id: 'C5', name: '높은 도', set: 1, holes: [0, 2],          halfThumb: false, freq: 523.25 },
+      { id: 'B4', name: '시',      set: 1, holes: [0, 1],          halfThumb: false, freq: 493.88 },
+      { id: 'A4', name: '라',      set: 1, holes: [0, 1, 2],       halfThumb: false, freq: 440.00 },
+      { id: 'G4', name: '솔',      set: 1, holes: [0, 1, 2, 3],    halfThumb: false, freq: 392.00 },
+      { id: 'F4', name: '파',      set: 2, holes: [0, 1, 2, 3, 4],          halfThumb: false, freq: 349.23 },
+      { id: 'E4', name: '미',      set: 2, holes: [0, 1, 2, 3, 4, 5],       halfThumb: false, freq: 329.63 },
+      { id: 'D4', name: '레',      set: 2, holes: [0, 1, 2, 3, 4, 5, 6],    halfThumb: false, freq: 293.66 },
+      { id: 'C4', name: '낮은 도', set: 2, holes: [0, 1, 2, 3, 4, 5, 6, 7], halfThumb: false, freq: 261.63 },
+    ];
+
+    const HINT_TEXTS = {
+      'D5': ['가운데 손가락 하나만 꾹 눌러볼까요?', '2번 구멍만 막으면 예쁜 소리가 나요!'],
+      'C5': ['엄지랑 가운데 손가락을 함께 써보세요!', '0번과 2번을 막아볼까요?'],
+      'B4': ['엄지랑 검지, 두 손가락만 있으면 돼요!', '0번과 1번 구멍을 확인해봐요.'],
+      'A4': ['왼손가락 세 개를 차례대로 사용해요!', '0, 1, 2번 구멍을 꾹 눌러보세요.'],
+      'G4': ['왼손가락 네 개를 모두 사용해야 해요!', '0번부터 3번까지 차례대로 막아볼까요?'],
+      'F4': ['오른손 검지까지 한 칸 더 내려가볼까요?', '0, 1, 2, 3, 4번 구멍을 막아야 해요.'],
+      'E4': ['오른손 중지까지 조금 더 길게 막아봐요!', '0번부터 5번까지 구멍을 다 막았나요?'],
+      'D4': ['오른손 약지까지 아주 길게 막아볼까요?', '0번부터 6번까지 구멍을 하나씩 채워보세요.'],
+      'C4': ['모든 구멍을 전부 다 막아야 해요!', '새끼손가락까지 힘을 내서 전부 막아볼까요?'],
+    };
+
+    // =============================================
+    //  독일식 / 바로크식 운지 전환
+    // =============================================
+    function applyFingeringType(type) {
+      state.fingeringType = type;
+      const f4 = ALL_NOTES.find(n => n.id === 'F4');
+      if (type === 'baroque') {
+        f4.holes = [0, 1, 2, 3, 5, 6];
+        HINT_TEXTS['F4'] = ['4번은 열고 5·6번을 막는 포크 운지예요!', '0, 1, 2, 3, 5, 6번 구멍을 막아야 해요.'];
+      } else {
+        f4.holes = [0, 1, 2, 3, 4];
+        HINT_TEXTS['F4'] = ['오른손 검지까지 한 칸 더 내려가볼까요?', '0, 1, 2, 3, 4번 구멍을 막아야 해요.'];
+      }
+      localStorage.setItem('recorder_fingering', type);
+    }
+
+    function getFingeringLabel() {
+      return state.fingeringType === 'baroque'
+        ? '<span style="display:inline-block;background:#FFF8E1;color:#E65100;border:1.5px solid #FFB74D;border-radius:8px;font-size:1rem;padding:1px 8px;font-family:Nanum Gothic;font-weight:800;">바로크식(B)</span>'
+        : '<span style="display:inline-block;background:#E3F2FD;color:#1565C0;border:1.5px solid #90CAF9;border-radius:8px;font-size:1rem;padding:1px 8px;font-family:Nanum Gothic;font-weight:800;">독일식(G)</span>';
+    }
+
+    // =============================================
+    //  한글 조사 자동 선택 (받침 유무 판별)
+    // =============================================
+    function hasFinalConsonant(word) {
+      if (!word) return false;
+      const ch = word[word.length - 1];
+      const code = ch.charCodeAt(0);
+      if (code < 0xAC00 || code > 0xD7A3) return false; // 한글 음절이 아니면 false
+      return (code - 0xAC00) % 28 !== 0; // 받침이 있으면 true
+    }
+    // 받침 있으면 jong, 없으면 mo 반환 (예: josa(name, '이', '가'))
+    function josa(word, jong, mo) {
+      return hasFinalConsonant(word) ? jong : mo;
+    }
+
+    let STUDENTS = {};
+
+    // =============================================
+    //  STATE  ← completedActs를 세트별로 분리
+    // =============================================
+    const state = {
+      // ── 사용자 정보 ──────────────────────────
+      user: null,
+      id: null,
+      isDemo: false,             // 데모(무료 체험) 모드인지 여부
+      fingeringType: 'german',   // 'german' | 'baroque'
+
+      // ── 학습 진행 (세션) ──────────────────────
+      activity: 'A',   // 현재 활동 (A/B)
+      set: 1,          // 현재 세트 (1/2/3)
+      count: 10,       // 문제 수
+      pool: [],        // 현재 문제 풀
+      idx: 0,          // 현재 문제 인덱스
+      correct: 0,      // 정답 수
+      wrong: 0,        // 오답 수
+      qFirstAttempt: true,
+      startTime: 0,
+      timerInterval: null,
+      timerStarted: false,
+      pendingAct: null,
+      activeHoles: [],
+
+      // ── 오답 기록 (음별 오답 횟수) ────────────
+      wrongNotes: {},  // { '시': 2, '파': 3, ... }
+
+      // ── 진도 (영속) ───────────────────────────
+      doneNotes:     { 1: [], 2: [], 3: [] },
+      completedActs: { 1: [], 2: [], 3: [] },
+
+      // ── UI ───────────────────────────────────
+      chartInstance: null,
+      audioCtx: null,
+    };
+
+    // =============================================
+    //  SHEET
+    // =============================================
+    function saveToSheet(act, acc, time) {
+      // 부품 1: 사용자 정보 없으면 끝
+      if (!state.user || !state.id) return;
+
+      // 부품 2: 기기 서랍에 최근 기록 저장 (통신과 무관, 항상 실행 — 그래프용)
+      const history = JSON.parse(localStorage.getItem('recorder_history') || '[]');
+      history.unshift({
+        date: new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        act, acc, time
+      });
+      localStorage.setItem('recorder_history', JSON.stringify(history.slice(0, 10)));
+
+      // 시트에 저장 (창구에게 맡김 · "보내고 잊기"라 기다리지 않음)
+      callServer('saveRecord', [state.id, state.user, act, acc, time])
+        .then(res => {
+          // 부품 3: 성공하면 조용히 로그만
+          console.log('[saveRecord 성공]', res);
+        })
+        .catch(err => {
+          if (err && err.message === 'DEMO_MODE') {
+            // 부품 5: 데모 모드 안내
+            showSaveError('체험 모드예요. 선생님이 구글 시트를 연결하면 학습 기록이 저장돼요! 😊');
+          } else {
+            // 부품 4: 진짜 실패 안내
+            console.error('[saveRecord 실패]', err && err.message);
+            showSaveError('학습 기록 저장에 실패했어요. 선생님께 알려주세요! 📢');
+          }
+        });
+    }
+
+    // =============================================
+    //  SCREEN NAVIGATION  ← settings-screen 진입 시 가이드 자동 갱신
+    // =============================================
+    function showScreen(id) {
+      const binder = document.querySelector('.binder-container');
+      binder.classList.remove('tall', 'standard', 'medium', 'compact');
+
+      if (id === 'learning-screen') binder.classList.add('tall');
+      else if (id === 'welcome-screen') binder.classList.add('medium');
+      else binder.classList.add('standard');
+
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      updateTabs(id);
+
+      // ✅ 수정: settings-screen 진입할 때마다 현재 세트에 맞는 안내/대시보드 갱신
+      if (id === 'settings-screen') {
+        updateSettingsScreen();
+        updateDashboard();
+      }
+      if (id === 'main-menu-screen') updateMainMenu();
+      if (id === 'results-screen') { renderHistoryTable(); updateChart(); }
+      // Scale 재적용 (높이 변경 후)
+      setTimeout(applyScale, 50);
+    }
+
+    // =============================================
+    //  ✅ 신규: 세트에 맞게 settings-screen 텍스트 갱신
+    // =============================================
+    function updateSettingsScreen() {
+      const title = document.getElementById('set-guide-title');
+      const desc  = document.getElementById('set-guide-desc');
+      const box   = document.getElementById('set-guide-box');
+
+      // 세트별 색상 테마
+      const themes = {
+        1: { titleColor:'#F06595', bg:'#FFF0F5', border:'#FFA8A8',
+             gasColor:'#F06595', gasBg:'#FFE4EF', gasBorder:'#FFA8A8' },
+        2: { titleColor:'#FF8787', bg:'#FFF5F5', border:'#FFC9C9',
+             gasColor:'#FF8787', gasBg:'#FFE8E8', gasBorder:'#FFC9C9' },
+        3: { titleColor:'#37B24D', bg:'#EBFBEE', border:'#8CE99A',
+             gasColor:'#2f9e44', gasBg:'#D3F9D8', gasBorder:'#8CE99A' }
+      };
+      const t = themes[state.set] || themes[1];
+
+      // 박스 배경·테두리 업데이트
+      if (box) {
+        box.style.background = t.bg;
+        box.style.borderColor = t.border;
+      }
+
+      const gasLabel = ' ' + getFingeringLabel();
+
+      if (state.set === 1) {
+        title.innerHTML = '왼손 연습 (1세트)' + gasLabel;
+        title.style.color = t.titleColor;
+        desc.innerHTML = `<b>시, 라, 솔, 높은 도, 높은 레</b>를 배워요.<br>
+          왼손의 엄지(0번)와 검지~약지(1~3번) 구멍을<br>정확하게 막는 것이 중요해요!`;
+      } else if (state.set === 2) {
+        title.innerHTML = '오른손 연습 (2세트)' + gasLabel;
+        title.style.color = t.titleColor;
+        desc.innerHTML = `<b>파, 미, 레, 낮은 도</b>를 배워요.<br>
+          왼손은 모두 막은 채로 오른손 검지~새끼(4~7번)를<br>추가로 사용해요!`;
+      } else {
+        title.innerHTML = '양손 연습 (3세트)' + gasLabel;
+        title.style.color = t.titleColor;
+        desc.innerHTML = `<b>9개 음 전체</b>를 섞어서 연습해요!<br>
+          왼손과 오른손을 모두 활용한 <b>종합 마스터</b> 단계예요.`;
+      }
+    }
+
+    function updateTabs(sid) {
+      document.querySelectorAll('.index-tab').forEach(t => {
+        t.classList.remove('active');
+        t.style.removeProperty('color');
+        t.style.removeProperty('font-weight');
+      });
+
+      let activeTab = null;
+      if (['welcome-screen', 'login-screen', 'main-menu-screen'].includes(sid)) activeTab = document.getElementById('tab-start');
+      else if (sid === 'settings-screen' || sid === 'learning-screen') {
+        if      (state.set === 3) activeTab = document.getElementById('tab-hands');
+        else if (state.set === 2) activeTab = document.getElementById('tab-play');
+        else                      activeTab = document.getElementById('tab-setup');
+      } else if (sid === 'set-select-screen') activeTab = document.getElementById('tab-setup');
+      else if (sid === 'challenge-screen')    activeTab = document.getElementById('tab-battle');
+      else if (['results-screen', 'completion-screen'].includes(sid)) activeTab = document.getElementById('tab-result');
+      if (sid === 'completion-screen') updateMelodyTxt();
+
+      if (activeTab) {
+        activeTab.classList.add('active');
+        activeTab.style.setProperty('color', 'black', 'important');
+        activeTab.style.setProperty('font-weight', 'bold', 'important');
+      }
+    }
+
+    function goTab(sid) {
+      if (sid === 'results-screen') {
+        document.getElementById('res-immediate-card').style.display = 'none';
+        document.getElementById('chart-container').style.display = 'block';
+      }
+      showScreen(sid);
+    }
+
+    // =============================================
+    //  LOGIN
+    // =============================================
+    // 드롭다운에서 고른 이름으로 시작
+    function startWithSelectedName() {
+      const sel = document.getElementById('student-select');
+      const id   = sel.value;                       // 고른 항목의 값(번호)
+      const name = sel.options[sel.selectedIndex].text; // 고른 항목의 이름
+      if (!id) {
+        alert('이름을 선택해 주세요!');
+        return;
+      }
+      state.id = id;          // 학생 번호 저장
+      selectName(name);       // 기존 함수 재활용 (이름 넘기기)
+    }
+
+    function selectName(n) {
+      state.user = n;
+      // state.id는 startWithSelectedName에서 이미 설정됨 (없으면 이름으로 대체)
+      if (!state.id) state.id = n;
+      document.getElementById('user-display').innerText = n;
+      document.getElementById('user-display').style.display = 'block';
+      if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+      selectCount(10);
+
+      // 이전에 선택한 운지법이 있으면 바로 진행, 없으면 선택 패널 표시
+      const savedFingering = localStorage.getItem('recorder_fingering');
+      if (savedFingering) {
+        selectFingeringAndProceed(savedFingering);
+      } else {
+        document.getElementById('fingering-panel').style.display = 'block';
+      }
+    }
+
+    async function selectFingeringAndProceed(type) {
+      // 부품 1: 운지법 적용 + 운지 선택 패널 숨김
+      applyFingeringType(type);
+      document.getElementById('fingering-panel').style.display = 'none';
+
+      // 부품 2: "진도 불러오는 중..." 로딩 표시
+      const loadingEl = document.getElementById('progress-loading');
+      if (loadingEl) loadingEl.style.display = 'block';
+
+      try {
+        // 창구에게 "이 학생(state.id)의 진도 줘" 라고 맡기고 기다림
+        const data = await callServer('getProgress', [state.id]);
+        // 부품 3: 진도를 받았으면 적용
+        if (data) applyProgress(data);
+      } catch (err) {
+        // 부품 4: 진도를 못 받으면(데모/실패) 기기 서랍에서 복원
+        restoreFromLocalStorage();
+      }
+
+      // 부품 5: 공통 마무리 (성공/실패/데모 어느 경우든 항상 실행)
+      if (loadingEl) loadingEl.style.display = 'none';
+      updateDashboard();
+      updateLevelBadge();
+      showScreen('main-menu-screen');
+      if (!localStorage.getItem('hasSeenGrowthCard')) showGrowthCard();
+    }
+
+    // localStorage에서 진도 복원 (GAS 실패 시 fallback)
+    function restoreFromLocalStorage() {
+      try {
+        // 학번 키로 저장된 진도 우선, 없으면 구버전 공용 키 fallback
+        const key = state.id ? `recorder_progress_${state.id}` : 'recorder_completed_acts';
+        const saved = localStorage.getItem(key)
+                   || localStorage.getItem('recorder_completed_acts');
+        if (!saved) return;
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          // 신규 포맷(completedActs + doneNotes) 또는 구버전 포맷 모두 처리
+          const ca = parsed.completedActs || parsed;
+          state.completedActs[1] = ca[1] || ca['1'] || [];
+          state.completedActs[2] = ca[2] || ca['2'] || [];
+          state.completedActs[3] = ca[3] || ca['3'] || [];
+          if (parsed.doneNotes) {
+            state.doneNotes[1] = parsed.doneNotes[1] || parsed.doneNotes['1'] || [];
+            state.doneNotes[2] = parsed.doneNotes[2] || parsed.doneNotes['2'] || [];
+            state.doneNotes[3] = parsed.doneNotes[3] || parsed.doneNotes['3'] || [];
+          }
+          // doneNotes 보완 (completedActs 기반)
+          if (state.completedActs[1].includes('A') && state.doneNotes[1].length === 0)
+            state.doneNotes[1] = ALL_NOTES.filter(n => n.set === 1).map(n => n.id);
+          if (state.completedActs[2].includes('A') && state.doneNotes[2].length === 0)
+            state.doneNotes[2] = ALL_NOTES.filter(n => n.set === 2).map(n => n.id);
+          console.log('✅ localStorage 복원 완료:', state.completedActs);
+        }
+      } catch(e) { console.error('localStorage 복원 실패:', e); }
+    }
+
+    // GAS에서 받은 진도 데이터를 state에 적용
+    function applyProgress(data) {
+      try {
+        const progress = typeof data === 'string' ? JSON.parse(data) : data;
+        if (progress.completedActs) {
+          state.completedActs[1] = progress.completedActs[1] || progress.completedActs['1'] || [];
+          state.completedActs[2] = progress.completedActs[2] || progress.completedActs['2'] || [];
+          state.completedActs[3] = progress.completedActs[3] || progress.completedActs['3'] || [];
+        }
+        if (progress.doneNotes) {
+          state.doneNotes[1] = progress.doneNotes[1] || progress.doneNotes['1'] || [];
+          state.doneNotes[2] = progress.doneNotes[2] || progress.doneNotes['2'] || [];
+          state.doneNotes[3] = progress.doneNotes[3] || progress.doneNotes['3'] || [];
+        }
+        // doneNotes 보완 (completedActs 기반)
+        if (state.completedActs[1].includes('A') && state.doneNotes[1].length === 0)
+          state.doneNotes[1] = ALL_NOTES.filter(n => n.set === 1).map(n => n.id);
+        if (state.completedActs[2].includes('A') && state.doneNotes[2].length === 0)
+          state.doneNotes[2] = ALL_NOTES.filter(n => n.set === 2).map(n => n.id);
+        // 학번 키로 localStorage에 캐시 (다른 기기 재접속 시 fallback용)
+        if (state.id) {
+          localStorage.setItem(`recorder_progress_${state.id}`,
+            JSON.stringify({ completedActs: state.completedActs, doneNotes: state.doneNotes }));
+        }
+        console.log('✅ GAS 진도 복원 완료:', state.completedActs);
+      } catch(e) {
+        console.error('GAS 진도 복원 실패:', e);
+        restoreFromLocalStorage();
+      }
+    }
+
+    // GAS에 진도 저장
+    // GAS 저장 실패 시 학생 안내 토스트
+    function showSaveError(msg) {
+      let toast = document.getElementById('save-error-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'save-error-toast';
+        toast.style.cssText = `
+          position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+          background: #FF6B6B; color: white; font-family: 'Jua'; font-size: 1.1rem;
+          padding: 12px 24px; border-radius: 30px; z-index: 99999;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+          animation: bounceIn 0.4s ease;
+          text-align: center; max-width: 90%;
+        `;
+        document.body.appendChild(toast);
+      }
+      toast.innerText = '⚠️ ' + msg;
+      toast.style.display = 'block';
+      // 5초 후 자동 숨김
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => { toast.style.display = 'none'; }, 5000);
+    }
+
+    function saveProgress() {
+      // 부품 1: 학생 번호 없으면 끝
+      if (!state.id) return;
+
+      // 부품 2: 기기 서랍에 진도 저장 (통신 무관, 항상 실행 — 이어하기용)
+      const data = JSON.stringify({
+        completedActs: state.completedActs,
+        doneNotes: state.doneNotes
+      });
+      localStorage.setItem(`recorder_progress_${state.id}`, data);
+
+      // 부품 3: 교사용 읽기 쉬운 진도 요약·칭호 (그대로)
+      const ACT_LABEL = {
+        '1A': '왼손A 완료', '1B': '왼손B 완료',
+        '2A': '오른손A 완료', '2B': '오른손B 완료',
+        '3A': '양손A 완료',  '3B': '양손B 완료',
+      };
+      const summary = [1, 2, 3].flatMap(set =>
+        ['A', 'B'].filter(act => state.completedActs[set].includes(act))
+                  .map(act => ACT_LABEL[`${set}${act}`])
+      ).join(' / ') || '아직 완료 없음';
+
+      const lv = getCurrentLevel();
+      const badge = `${lv.emoji} ${lv.title}`;
+
+      // 시트에 저장 (창구에게 맡김 · 보내고 잊기)
+      callServer('saveProgress', [state.id, data, summary, badge])
+        .then(res => {
+          // 부품 4: 성공하면 로그
+          console.log('[saveProgress 성공]', res);
+        })
+        .catch(err => {
+          // 부품 6: 데모면 조용히 넘어감 (자주 불리므로 안내 생략, 기기엔 이미 저장됨)
+          if (err && err.message === 'DEMO_MODE') return;
+          // 부품 5: 진짜 실패면 안내
+          console.error('[saveProgress 실패]', err && err.message);
+          showSaveError('진도 저장에 실패했어요. 선생님께 알려주세요! 📢');
+        });
+    }
+
+    function selectCount(c) {
+      state.count = c;
+      [10, 15, 20].forEach(n => {
+        const btn = document.getElementById('pop-cnt-' + n);
+        if (!btn) return;
+        const isSel = (n === c);
+        btn.style.background   = isSel ? 'var(--orange)' : 'white';
+        btn.style.color        = isSel ? 'white' : '#888';
+        btn.style.borderColor  = isSel ? '#FF8787' : '#ddd';
+        btn.style.boxShadow    = isSel ? '0 2px 0 #FF8787' : '0 2px 0 #ccc';
+        btn.style.transform    = isSel ? 'translateY(1px)' : 'translateY(0)';
+      });
+    }
+
+    function reqStart(type) {
+      state.pendingAct = type;
+      selectCount(state.count);
+      document.getElementById('settings-popup').style.display = 'flex';
+    }
+
+    function hideSettings() { document.getElementById('settings-popup').style.display = 'none'; }
+
+    function confirmStart() {
+      hideSettings();
+      if (state.pendingAct === 'CHALLENGE') startChallenge();
+      else startActivity(state.pendingAct);
+    }
+
+    // =============================================
+    //  DASHBOARD  ← completedActs[state.set] 사용
+    // =============================================
+    // ── 칭호 시스템 ──
+    const LEVELS = [
+      { emoji: '🌱', title: '리코더 새싹',  condition: () => true },
+      { emoji: '🎵', title: '리코더 꿈나무', condition: () => state.completedActs[1].includes('A') },
+      { emoji: '🎶', title: '리코더 열심이', condition: () => state.completedActs[1].includes('B') },
+      { emoji: '🌟', title: '리코더 실력자', condition: () => state.completedActs[2].includes('A') },
+      { emoji: '🎵', title: '리코더 연주자', condition: () => state.completedActs[2].includes('B') },
+      { emoji: '🌸', title: '리코더 완주자', condition: () => state.completedActs[3].includes('B') },
+    ];
+
+    // 성장카드 단계 설명
+    const LEVEL_DESC = [
+      { emoji:'🌱', title:'리코더 새싹',   desc:'지금 바로 시작!',           done: () => true },
+      { emoji:'🎵', title:'리코더 꿈나무', desc:'왼손 운지 읽기 완료',        done: () => state.completedActs[1].includes('A') },
+      { emoji:'🎶', title:'리코더 열심이', desc:'왼손 지공 막기 완료',        done: () => state.completedActs[1].includes('B') },
+      { emoji:'🌟', title:'리코더 실력자', desc:'오른손 운지 읽기 완료',      done: () => state.completedActs[2].includes('A') },
+      { emoji:'🎵', title:'리코더 연주자', desc:'오른손 지공 막기 완료',      done: () => state.completedActs[2].includes('B') },
+      { emoji:'🌸', title:'리코더 완주자', desc:'양손 연습 완료',             done: () => state.completedActs[3].includes('B') },
+    ];
+
+    function showGrowthCard() {
+      const current = getCurrentLevel();
+      const list = document.getElementById('growth-card-levels');
+      if (!list) return;
+
+      list.innerHTML = LEVEL_DESC.map(lv => {
+        const isDone    = lv.done();
+        const isCurrent = lv.title === current.title;
+        return `<div style="display:flex; align-items:center; gap:10px; padding:9px 12px;
+            border-radius:14px; border:2px solid ${isCurrent ? '#FF8787' : isDone ? '#8CE99A' : '#eee'};
+            background:${isCurrent ? '#FFF0F5' : isDone ? '#EBFBEE' : '#fafafa'};">
+          <span style="font-size:1.6rem;">${lv.emoji}</span>
+          <div style="flex:1;">
+            <div style="font-family:'Jua'; font-size:1.15rem; color:${isCurrent ? '#FF8787' : isDone ? '#2f9e44' : '#aaa'};">
+              ${lv.title}${isCurrent ? ' ← 지금 여기!' : ''}
+            </div>
+            <div style="font-family:'Nanum Gothic'; font-size:0.95rem; color:#888;">${lv.desc}</div>
+          </div>
+          <span style="font-size:1.2rem;">${isDone ? '✅' : '⬜'}</span>
+        </div>`;
+      }).join('');
+
+      document.getElementById('growth-card-popup').style.display = 'flex';
+    }
+
+    function closeGrowthCard() {
+      document.getElementById('growth-card-popup').style.display = 'none';
+      localStorage.setItem('hasSeenGrowthCard', 'true');
+    }
+
+    function getCurrentLevel() {
+      let level = LEVELS[0];
+      for (const lv of LEVELS) {
+        if (lv.condition()) level = lv;
+      }
+      return level;
+    }
+
+    function updateLevelBadge() {
+      const lv = getCurrentLevel();
+      const badge = document.getElementById('level-badge');
+      if (badge) {
+        badge.style.display = state.user ? 'block' : 'none';
+        badge.innerText = `${lv.emoji} ${lv.title}`;
+      }
+    }
+
+    function checkLevelUp(prevLevel) {
+      const newLevel = getCurrentLevel();
+      const LEVEL_MSGS = {
+        '리코더 꿈나무': '첫 발걸음을 내딛었어요! 잘 하고 있어요 💪',
+        '리코더 열심이': '손가락이 기억하기 시작했어요! 계속 가요 🎶',
+        '리코더 실력자': '실력이 쑥쑥 자라고 있어요! 멋져요 🌟',
+        '리코더 연주자': '이제 진짜 연주자예요! 거의 다 왔어요 🎵',
+        '리코더 완주자': '끝까지 해낸 당신이 최고예요! 🌸🎉',
+      };
+      if (prevLevel && prevLevel.title !== newLevel.title) {
+        const banner = document.getElementById('level-up-banner');
+        const text   = document.getElementById('level-up-text');
+        const msg    = document.getElementById('level-up-msg');
+        if (banner && text) {
+          text.innerText = `${newLevel.emoji} ${newLevel.title} 획득!`;
+          if (msg) msg.innerText = LEVEL_MSGS[newLevel.title] || '';
+          banner.style.display = 'block';
+        }
+      } else {
+        const banner = document.getElementById('level-up-banner');
+        if (banner) banner.style.display = 'none';
+      }
+    }
+
+    function updateMelodyTxt() {
+      const setMelody = {
+        1: ['솔', '라', '시', '높은 도', '높은 레'],
+        2: ['낮은 도', '레', '미', '파', '미', '레'],
+        3: ['솔', '라', '시', '높은 도', '라', '솔'],
+      };
+      const notes = setMelody[state.set] || setMelody[1];
+      const el = document.getElementById('melody-txt');
+      if (el) el.innerText = notes.join(', ');
+    }
+
+    function updateDashboard() {
+      const aDone = state.completedActs[state.set].includes('A'); // ✅ 수정
+      const bDone = state.completedActs[state.set].includes('B'); // ✅ 수정
+
+      const s1 = document.getElementById('step-1');
+      const b1 = s1.querySelector('.enter-btn');
+      if (aDone) {
+        // A 완료 → 하늘색 다시 보기
+        b1.innerText = '다시 보기';
+        b1.setAttribute('style', 'background:#74C0FC !important; border-color:#4DABF7 !important; box-shadow:0 4px 0 #4DABF7 !important; color:white !important;');
+        s1.classList.remove('active');
+      } else {
+        b1.innerText = '시작하기';
+        b1.removeAttribute('style');
+        b1.classList.remove('btn-spring-blue');
+        b1.classList.add('btn-spring-pink');
+        s1.classList.add('active');
+      }
+
+      const s2 = document.getElementById('step-2');
+      const b2 = document.getElementById('btn-2');
+      if (aDone) {
+        s2.classList.remove('locked'); b2.classList.remove('locked');
+        if (bDone) {
+          // B도 완료 → 하늘색 다시 보기
+          b2.innerText = '다시 보기';
+          b2.setAttribute('style', 'background:#74C0FC !important; border-color:#4DABF7 !important; box-shadow:0 4px 0 #4DABF7 !important; color:white !important;');
+          s2.classList.remove('active');
+        } else {
+          // B 미완료 → 핑크 시작하기
+          b2.innerText = '시작하기';
+          b2.removeAttribute('style');
+          b2.classList.remove('btn-spring-blue');
+          b2.classList.add('btn-spring-pink');
+          s2.classList.add('active');
+        }
+      } else {
+        s2.classList.add('locked'); b2.classList.add('locked');
+        b2.innerText = '잠김'; b2.removeAttribute('style'); s2.classList.remove('active');
+      }
+
+      updateMainMenu();
+    }
+
+    // 버튼 스타일 헬퍼
+    function setBtn(btn, type) {
+      btn.classList.remove('locked', 'btn-spring-pink', 'btn-spring-blue', 'btn-spring-green');
+      if (type === 'pink') {
+        btn.classList.add('btn-spring-pink');
+        btn.innerText = '학습 시작';
+        btn.style.cssText = btn.style.cssText; // 인라인 override 제거
+      } else if (type === 'blue') {
+        btn.classList.add('btn-spring-blue');
+        btn.innerText = '다시 보기';
+      } else if (type === 'green') {
+        btn.classList.add('btn-spring-green');
+        btn.innerText = '학습 시작';
+      } else if (type === 'green-done') {
+        btn.classList.add('btn-spring-blue');
+        btn.innerText = '다시 보기';
+      } else { // locked
+        btn.classList.add('locked');
+        btn.innerText = '🔒 잠김';
+        Object.assign(btn.style, { backgroundColor:'#eee', borderColor:'#ddd', boxShadow:'0 2px 0 #ccc', color:'#aaa' });
+      }
+    }
+
+    function updateMainMenu() {
+      const hasSeenIntro  = localStorage.getItem('hasSeenIntro') === 'true';
+      const leftUnlocked  = hasSeenIntro;
+      const rightUnlocked = state.completedActs[1] && state.completedActs[1].includes('B');
+      const bothUnlocked  = state.completedActs[2] && state.completedActs[2].includes('B');
+
+      // A·B 모두 완료 여부
+      const leftAllDone  = state.completedActs[1] && state.completedActs[1].includes('A') && state.completedActs[1].includes('B');
+      const rightAllDone = state.completedActs[2] && state.completedActs[2].includes('A') && state.completedActs[2].includes('B');
+      const bothAllDone  = state.completedActs[3] && state.completedActs[3].includes('A') && state.completedActs[3].includes('B');
+
+      // ── 살펴보기 ──
+      const introBtn = document.getElementById('menu-intro-btn');
+      setBtn(introBtn, hasSeenIntro ? 'blue' : 'pink');
+
+      // ── 왼손 연습 ──
+      const leftCard = document.getElementById('menu-left-card');
+      const leftBtn  = document.getElementById('menu-left-btn');
+      const leftIcon = document.getElementById('menu-left-icon');
+      if (leftUnlocked) {
+        leftCard.classList.remove('locked');
+        setBtn(leftBtn, leftAllDone ? 'blue' : 'pink');
+        Object.assign(leftIcon.style, { opacity:'1', filter:'none' });
+      } else {
+        leftCard.classList.add('locked');
+        setBtn(leftBtn, 'locked');
+        Object.assign(leftIcon.style, { opacity:'0.5', filter:'grayscale(1)' });
+      }
+
+      // ── 오른손 연습 ──
+      const rightCard = document.getElementById('menu-right-card');
+      const rightBtn  = document.getElementById('menu-right-btn');
+      const rightIcon = document.getElementById('menu-right-icon');
+      if (rightUnlocked) {
+        rightCard.classList.remove('locked');
+        setBtn(rightBtn, rightAllDone ? 'blue' : 'pink');
+        Object.assign(rightIcon.style, { opacity:'1', filter:'none' });
+      } else {
+        rightCard.classList.add('locked');
+        setBtn(rightBtn, 'locked');
+        Object.assign(rightIcon.style, { opacity:'0.5', filter:'grayscale(1)' });
+      }
+
+      // ── 양손 연습 ──
+      const bothCard = document.getElementById('menu-both-card');
+      const bothBtn  = document.getElementById('menu-both-btn');
+      const bothIcon = document.getElementById('menu-both-icon');
+      if (bothCard) {
+        if (bothUnlocked) {
+          bothCard.classList.remove('locked');
+          setBtn(bothBtn, bothAllDone ? 'green-done' : 'green');
+          Object.assign(bothIcon.style, { opacity:'1', filter:'none' });
+        } else {
+          bothCard.classList.add('locked');
+          setBtn(bothBtn, 'locked');
+          Object.assign(bothIcon.style, { opacity:'0.5', filter:'grayscale(1)' });
+        }
+      }
+    }
+
+    // =============================================
+    //  ACTIVITY START
+    // =============================================
+    function startActivity(type) {
+      state.activity = type;
+      // set3(양손)은 전체 9개 음 사용
+      const notes = state.set === 3
+        ? ALL_NOTES.slice()
+        : ALL_NOTES.filter(n => n.set === state.set);
+      preparePool(notes);
+      state.startTime = Date.now();
+      showScreen('learning-screen');
+      renderQuestion();
+    }
+
+    function startChallenge() {
+      state.activity = 'CHALLENGE';
+      const notes = ALL_NOTES.filter(n => n.set === state.set);
+      preparePool(notes);
+      state.idx = 0; state.correct = 0;
+      state.startTime = Date.now();
+      showScreen('challenge-screen');
+      renderChallenge();
+    }
+
+    function preparePool(notes) {
+      state.pool = [];
+      while (state.pool.length < state.count) state.pool.push(...notes);
+      state.pool = state.pool.sort(() => Math.random() - 0.5).slice(0, state.count);
+      state.idx = 0; state.correct = 0;
+      state.wrongNotes = {};  // 오답 기록 초기화
+    }
+
+    // =============================================
+    //  RENDER QUESTION
+    // =============================================
+    function renderQuestion() {
+      const note = state.pool[state.idx];
+      const progStr = `${state.idx + 1} / ${state.count}`;
+      if (document.getElementById('prog-txt'))   document.getElementById('prog-txt').innerText   = progStr;
+      if (document.getElementById('prog-txt-b')) document.getElementById('prog-txt-b').innerText = progStr;
+
+      if (!state.timerStarted) {
+        state.startTime = Date.now();
+        state.timerStarted = true;
+        startTimer();
+      }
+
+      state.qFirstAttempt = true;
+      document.getElementById('hint-pane-a').style.display = 'none';
+      document.getElementById('hint-pane-b').style.display = 'none';
+
+      if (state.activity === 'A') {
+        document.getElementById('char-msg').innerText = '이 운지는 어떤 계이름일까?';
+        document.getElementById('area-a').style.display = 'flex';
+        document.getElementById('area-b').style.display = 'none';
+        drawRecorder('recorder-container-a', note.holes, note.halfThumb);
+        renderOptions();
+      } else {
+        document.getElementById('area-a').style.display = 'none';
+        document.getElementById('area-b').style.display = 'flex';
+        document.getElementById('note-target').innerText = note.name;
+        // 오른손 구멍(4~7)을 사용하는 음(파,미,레,낮은도)만 왼손 0~3번 고정
+        const needsRightHand = note.holes.some(h => h >= 4);
+        const lockedHoles = (state.set === 2 || (state.set === 3 && needsRightHand)) ? [0, 1, 2, 3] : [];
+        state.activeHoles = [...lockedHoles];
+        drawRecorder('recorder-container-b', [...lockedHoles], false, true, lockedHoles);
+      }
+    }
+
+    function renderOptions() {
+      const correct = state.pool[state.idx].name;
+      // set3(양손)은 전체 음에서 오답 선택, 나머지는 같은 세트 우선
+      const pool = state.set === 3
+        ? ALL_NOTES.map(n => n.name)
+        : ALL_NOTES.filter(n => n.set === state.set).map(n => n.name);
+      let others = pool.filter(n => n !== correct).sort(() => Math.random() - 0.5).slice(0, 3);
+      if (others.length < 3) {
+        const extra = ALL_NOTES.filter(n => n.name !== correct && !others.includes(n.name))
+          .map(n => n.name).sort(() => Math.random() - 0.5).slice(0, 3 - others.length);
+        others = [...others, ...extra];
+      }
+      const opts = [correct, ...others].sort(() => Math.random() - 0.5);
+      document.getElementById('opt-a').innerHTML =
+        opts.map(o => `<button class="answer-btn" onclick="checkA('${o}', this)">${o}</button>`).join('');
+    }
+
+    // =============================================
+    //  AUDIO
+    // =============================================
+    function playNote(freq) {
+      if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+      const now = state.audioCtx.currentTime;
+      const masterGain = state.audioCtx.createGain();
+      masterGain.connect(state.audioCtx.destination);
+
+      [[440 * 0, 'triangle', 0.25, 0.08, 0.9],
+       [440 * 2, 'sine',     0.05, 0.10, 0.7],
+       [440 * 3, 'sine',     0.03, 0.10, 0.6]].forEach(([mul, type, vol, att, rel]) => {
+        const osc = state.audioCtx.createOscillator();
+        const g   = state.audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq * (mul === 0 ? 1 : mul / 440), now);
+        g.gain.setValueAtTime(0, now);
+        g.gain.linearRampToValueAtTime(vol, now + att);
+        g.gain.exponentialRampToValueAtTime(0.001, now + rel);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 1.0);
+      });
+    }
+
+    // =============================================
+    //  EFFECTS
+    // =============================================
+    function showFireworks() {
+      const colors = ['#FF8787', '#FFA8A8', '#FFD43B', '#A5D8FF', '#8CE99A', '#ffffff'];
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'firework-particle';
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = '50%'; p.style.top = '50%';
+        const angle = Math.random() * Math.PI * 2;
+        const dist  = 150 + Math.random() * 250;
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+    }
+
+    function showCorrectPopup(callback) {
+      const pop = document.getElementById('correct-popup');
+      pop.style.display = 'flex';
+      showFireworks();
+      setTimeout(() => { pop.style.display = 'none'; if (callback) callback(); }, 700);
+    }
+
+    // =============================================
+    //  CHECK ANSWERS
+    // =============================================
+    function checkA(ans, btn) {
+      const note = state.pool[state.idx];
+      if (ans === note.name) {
+        btn.classList.add('correct');
+        playNote(note.freq);
+        if (state.qFirstAttempt) state.correct++;
+        showCorrectPopup(() => nextQ());
+      } else {
+        btn.classList.add('wrong');
+        state.qFirstAttempt = false;
+        // 오답 기록
+        state.wrongNotes[note.name] = (state.wrongNotes[note.name] || 0) + 1;
+        showComparisonHint(note, ans);
+      }
+    }
+
+    function showComparisonHint(correctNote, selectedName) {
+      const selectedNote = ALL_NOTES.find(n => n.name === selectedName);
+      if (!selectedNote) return;
+
+      // 선택한 음과 정답 지공 번호
+      const corrNums = correctNote.holes.join(', ');
+      const selNums  = selectedNote.holes.join(', ');
+
+      const msg =
+        `<b style="color:#FF8787;">'${selectedName}'</b>${josa(selectedName, '이', '가')} 아니에요!<br><br>` +
+        `'${selectedName}'의 지공은 <b>${selNums}번</b>이지만,<br>` +
+        `이 운지의 지공은 <b style="color:#1565C0;">${corrNums}번</b>이에요.<br><br>` +
+        `왼쪽 그림을 보고 다시 찾아봐요! 🎵<br><span style="color:#888; font-size:1rem;">📖 참고하기에서 운지표를 확인해봐요!</span>`;
+
+      document.getElementById('hint-msg').innerHTML = msg;
+
+      // 정답 운지 리코더 이미지 표시
+      const wrap = document.getElementById('hint-recorder-wrap');
+      if (wrap) {
+        wrap.style.display = 'block';
+        drawRecorder('hint-recorder-wrap', correctNote.holes, false, false, []);
+      }
+
+      document.getElementById('hint-popup').style.display = 'flex';
+    }
+
+    function checkActivityB() {
+      const note = state.pool[state.idx];
+      const isMatch = note.holes.length === state.activeHoles.length &&
+        note.holes.every(h => state.activeHoles.includes(h));
+      if (isMatch) {
+        playNote(note.freq);
+        if (state.qFirstAttempt) state.correct++;
+        showCorrectPopup(() => nextQ());
+      } else {
+        state.qFirstAttempt = false;
+        // 오답 기록
+        state.wrongNotes[note.name] = (state.wrongNotes[note.name] || 0) + 1;
+        showHint(note.id);
+      }
+    }
+
+    function showHint(noteId) {
+      const note       = ALL_NOTES.find(n => n.id === noteId);
+      const userHoles  = state.activeHoles;
+      const corrHoles  = note.holes;
+      const needsRightHand = note.holes.some(h => h >= 4);
+      const lockedSet  = (state.set === 2 || (state.set === 3 && needsRightHand)) ? [0, 1, 2, 3] : [];
+      const userFree   = userHoles.filter(h => !lockedSet.includes(h));
+      const corrFree   = corrHoles.filter(h => !lockedSet.includes(h));
+
+      // 막아야 할 / 빼야 할 지공 번호 계산
+      const shouldAdd    = corrFree.filter(h => !userFree.includes(h));
+      const shouldRemove = userFree.filter(h => !corrFree.includes(h));
+
+      let msg = `<b style="color:var(--main);">'${note.name}'</b> 운지를 다시 확인해봐요!<br><br>`;
+
+      if (state.set === 1) {
+        const needZero = corrHoles.includes(0);
+        const hasZero  = userHoles.includes(0);
+        if (needZero && !hasZero)
+          msg += `💡 <b>0번(뒤)</b>을 막는 것을 잊지 마세요!<br>`;
+        else if (!needZero && hasZero)
+          msg += `💡 <b>0번(뒤)</b>을 열어야 해요!<br>`;
+      } else if (state.set === 2 || (state.set === 3 && needsRightHand)) {
+        msg += `💡 파란 구멍(0~3번)은 왼손으로 모두 막아요. 오른손 구멍만 조절하면 돼요!<br>`;
+      }
+
+      if (shouldAdd.length > 0)
+        msg += `➕ <b>${shouldAdd.join(', ')}번</b>을 더 막아요!`;
+      else if (shouldRemove.length > 0)
+        msg += `➖ <b>${shouldRemove.join(', ')}번</b>을 떼어요!`;
+      else
+        msg += `위치가 조금 달라요. 오른쪽 리코더 그림을 참고해봐요!`;
+
+      document.getElementById('hint-msg').innerHTML = msg;
+
+      // 정답 운지 리코더 이미지 표시
+      const wrap = document.getElementById('hint-recorder-wrap');
+      if (wrap) {
+        wrap.style.display = 'block';
+        drawRecorder('hint-recorder-wrap', note.holes, false, false, lockedSet);
+      }
+
+      document.getElementById('hint-popup').style.display = 'flex';
+    }
+
+    function hideHint() { document.getElementById('hint-popup').style.display = 'none'; }
+
+    function nextQ() {
+      state.idx++;
+      if (state.idx < state.count) renderQuestion();
+      else finishLesson();
+    }
+
+    // =============================================
+    //  STEP COMPLETE MODAL
+    // =============================================
+    function showStepComplete() {
+      const accuracy = Math.round((state.correct / state.count) * 100);
+      const elapsed  = Math.floor((Date.now() - state.startTime) / 1000);
+
+      document.getElementById('pop-res-score').innerText = `${state.correct} / ${state.count}`;
+      document.getElementById('pop-res-acc').innerText   = `${accuracy}%`;
+      document.getElementById('pop-res-time').innerText  = formatTimeMini(elapsed);
+
+      const feedbackPool = {
+        excellent: [
+          "정말 완벽해요! 손가락 모양이 아주 정확하네요. 분명 예쁘고 맑은 소리가 날 거예요!",
+          "우와, 리코더 천재인가요? 지공을 막는 감각이 정말 섬세해요. 이제 더 어려운 곡도 도전해봐요!",
+          "대단해요! 손가락 끝 살집으로 구멍을 잘 막고 있어요!",
+          "완벽한 집중력입니다! 이대로라면 어떤 노래든 문제없어요!"
+        ],
+        good: [
+          "잘했어요! 조금만 더 집중하면 리코더 마스터가 될 수 있어요.",
+          "훌륭한 실력이에요! 하나씩 차근차근 막다 보면 소리가 더 예뻐져요.",
+          "좋은 집중력이에요! 90점 이상을 목표로 한 번만 더 도전해볼까요?",
+          "리코더와 아주 많이 친해졌네요!"
+        ],
+        tryagain: [
+          "조금 더 힘을 내볼까요? 손가락의 말랑말랑한 살로 꾹 눌러보세요!",
+          "리코더와 조금씩 친해지는 중이에요! 지공 번호를 다시 한번 확인하고 차례대로 막아볼까요?",
+          "포기하지 마세요! 손가락 위치를 조금만 조정하면 훨씬 좋은 소리가 나요.",
+          "괜찮아요! '참고하기'를 눌러 정답 모양을 다시 눈으로 익혀봐요."
+        ]
+      };
+
+      const badge   = document.getElementById('complete-badge-emoji');
+      const title   = document.getElementById('complete-title-text');
+      const comment = document.getElementById('complete-edu-comment');
+      let pool;
+      if (accuracy >= 90)      { badge.innerText = '👑'; title.innerText = '리코더 마스터!'; pool = feedbackPool.excellent; }
+      else if (accuracy >= 70) { badge.innerText = '💎'; title.innerText = '정말 훌륭해요!'; pool = feedbackPool.good; }
+      else                     { badge.innerText = '🌿'; title.innerText = '차근차근 성장 중!'; pool = feedbackPool.tryagain; }
+
+      comment.innerHTML = pool[Math.floor(Math.random() * pool.length)];
+
+      // 세트/활동에 따라 버튼 텍스트 동적 변경
+      const nextBtn = document.getElementById('complete-next-btn');
+      if (nextBtn) {
+        if (state.set === 3 && state.activity === 'B') {
+          nextBtn.innerText = '기록 확인하기 📊';
+        } else if (state.activity === 'B') {
+          nextBtn.innerText = '메뉴로 돌아가기 🏠';
+        } else {
+          nextBtn.innerText = '다음 단계 도전! →';
+        }
+      }
+
+      document.getElementById('step-complete-modal').style.display = 'flex';
+    }
+
+    function hideStepComplete() {
+      document.getElementById('step-complete-modal').style.display = 'none';
+      showScreen('results-screen');
+    }
+
+    function goToNextStep() {
+      document.getElementById('step-complete-modal').style.display = 'none';
+      if (state.activity === 'A') {
+        // A완료 → 같은 세트의 B로 (Step2 활성화)
+        updateDashboard();
+        showScreen('settings-screen');
+      } else if (state.activity === 'B') {
+        if (state.set === 1) {
+          // 왼손 B완료 → 메인 메뉴 (오른손 연습 잠금 해제)
+          updateMainMenu();
+          showScreen('main-menu-screen');
+        } else if (state.set === 2) {
+          // 오른손 B완료 → 메인 메뉴 (양손 연습 잠금 해제)
+          updateMainMenu();
+          showScreen('main-menu-screen');
+        } else {
+          // 양손 B완료 → 기록 화면
+          showScreen('results-screen');
+        }
+      }
+    }
+
+    // =============================================
+    //  FINISH LESSON  ← completedActs[state.set] 사용
+    // =============================================
+    function finishLesson() {
+      stopTimer();
+      document.getElementById('res-immediate-card').style.display = 'block';
+      document.getElementById('chart-container').style.display    = 'none';
+      const encourage = document.getElementById('play-encourage');
+      if (encourage) encourage.style.display = 'block';
+
+      const elapsed  = Math.floor((Date.now() - state.startTime) / 1000);
+      const accuracy = Math.round((state.correct / state.count) * 100);
+
+      document.getElementById('res-score').innerText = `${state.correct} / ${state.count}`;
+      document.getElementById('res-acc').innerText   = `${accuracy}%`;
+      document.getElementById('res-time').innerText  = formatTimeMini(elapsed);
+
+      // 1. 레벨업 체크용 이전 레벨 저장 (먼저!)
+      const prevLevel = getCurrentLevel();
+
+      // 2. 세트별 완료 기록
+      if (!state.completedActs[state.set].includes(state.activity)) {
+        state.completedActs[state.set].push(state.activity);
+        if (state.id) localStorage.setItem(`recorder_progress_${state.id}`,
+          JSON.stringify({ completedActs: state.completedActs, doneNotes: state.doneNotes }));
+      }
+
+      // 3. doneNotes 기록
+      state.pool.forEach(n => {
+        if (!state.doneNotes[n.set].includes(n.id)) state.doneNotes[n.set].push(n.id);
+        if (state.set === 3 && !state.doneNotes[3].includes(n.id)) state.doneNotes[3].push(n.id);
+      });
+
+      // 4. 시트 저장 (차트 렌더링 전에 localStorage에 기록 먼저 저장)
+      const handLabel    = state.set === 1 ? '왼손' : state.set === 2 ? '오른손' : '양손';
+      const activityName = `${handLabel} ${state.activity}`;
+      saveToSheet(activityName, `${accuracy}%`, formatTimeMini(elapsed));
+
+      // 5. 화면 전환 및 대시보드 갱신
+      showScreen('results-screen');
+      updateDashboard();
+
+      // 6. 칭호 체크 및 완료 팝업
+      checkLevelUp(prevLevel);
+      updateLevelBadge();
+      showStepComplete();
+
+      // 7. 피드백·오답·저장
+      getFeedbackFromSheet(accuracy, elapsed);
+      renderWrongAnalysis();
+      saveProgress();
+    }
+
+    // =============================================
+    //  TIMER
+    // =============================================
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - state.startTime) / 1000);
+        const s   = formatTimeMini(sec);
+        if (document.getElementById('timer-txt'))   document.getElementById('timer-txt').innerText   = s;
+        if (document.getElementById('timer-txt-b')) document.getElementById('timer-txt-b').innerText = s;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerStarted  = false;
+    }
+
+    function formatTimeMini(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // =============================================
+    //  FEEDBACK / CHART / HISTORY
+    // =============================================
+    function getFeedbackFromSheet(acc, timeSec) {
+      const banner = document.getElementById('feedback-banner');
+      banner.style.display = 'block';
+
+      // localStorage에서 방금 저장한 기록 제외하고 바로 이전 기록 찾기
+      const history = JSON.parse(localStorage.getItem('recorder_history') || '[]');
+      // history[0]이 방금 기록, history[1]이 이전 기록
+      const prev = history.length >= 2 ? history[1] : null;
+
+      if (!prev) {
+        banner.innerHTML = `✨ <b>첫 학습 완료!</b> 앞으로 꾸준히 기록을 쌓아봐요!`;
+        return;
+      }
+
+      const prevAcc  = parseInt(prev.acc);
+      const prevSec  = timeToSec(prev.time);
+      const diffAcc  = acc - prevAcc;
+      const diffSec  = timeSec - prevSec;
+
+      // 정답률 변화 텍스트
+      let accMsg = '';
+      if (diffAcc > 0)       accMsg = `<span style="color:#2f9e44;">▲ 정답률 +${diffAcc}%</span> 올랐어요! 🎉`;
+      else if (diffAcc === 0) accMsg = `<span style="color:#1971c2;">정답률 ${acc}%</span> 유지! 꾸준함이 실력이에요 👏`;
+      else                    accMsg = `<span style="color:#e03131;">▼ 정답률 ${diffAcc}%</span>… 조금 더 집중해봐요 💪`;
+
+      // 소요 시간 변화 텍스트
+      let timeMsg = '';
+      if (diffSec < 0)        timeMsg = `시간도 <b>${Math.abs(diffSec)}초</b> 빨라졌어요! ⚡`;
+      else if (diffSec === 0) timeMsg = `시간은 동일해요.`;
+      else                    timeMsg = `시간은 <b>${diffSec}초</b> 더 걸렸어요.`;
+
+      banner.innerHTML = `
+        <div style="font-size:1.1rem; margin-bottom:4px; color:#666; font-family:'Nanum Gothic'; font-weight:bold;">
+          이전 기록: 정답률 ${prevAcc}% · ${prev.time}
+        </div>
+        <div style="font-size:1.25rem;">${accMsg}</div>
+        <div style="font-size:1.1rem; margin-top:4px; font-family:'Nanum Gothic';">${timeMsg}</div>`;
+    }
+
+    // 'MM:SS' 문자열 → 초(seconds) 변환
+    function timeToSec(t) {
+      if (!t) return 0;
+      const parts = t.split(':');
+      return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+    }
+
+    function updateChart() {
+      const canvas = document.getElementById('history-chart');
+      if (!canvas) return;
+      const rawHistory = JSON.parse(localStorage.getItem('recorder_history') || '[]');
+      if (rawHistory.length < 2) { document.getElementById('chart-container').style.display = 'none'; return; }
+      document.getElementById('chart-container').style.display = 'block';
+      const history = [...rawHistory].reverse(); // 과거 → 현재 순
+      if (state.chartInstance) state.chartInstance.destroy();
+
+      const accData   = history.map(i => parseInt(i.acc));
+      const timeData  = history.map(i => timeToSec(i.time));
+      const actLabels = history.map(i => i.act || '');  // 활동명 (왼손 A, 오른손 B 등)
+      const maxTime   = Math.max(...timeData, 60); // 최소 60초 기준
+
+      state.chartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: history.map(i => i.date),
+          datasets: [
+            {
+              label: '정답률 (%)',
+              data: accData,
+              borderColor: '#FF8787',
+              backgroundColor: 'rgba(255,135,135,0.08)',
+              borderWidth: 3,
+              tension: 0.4,
+              pointRadius: 5,
+              pointBackgroundColor: '#FF8787',
+              fill: true,
+              yAxisID: 'yAcc'
+            },
+            {
+              label: '시간(초)',
+              data: timeData,
+              borderColor: '#74C0FC',
+              backgroundColor: 'rgba(116,192,252,0.08)',
+              borderWidth: 3,
+              tension: 0.4,
+              pointRadius: 5,
+              pointBackgroundColor: '#74C0FC',
+              fill: true,
+              yAxisID: 'yTime'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            yAcc: {
+              type: 'linear', position: 'left',
+              min: 0, max: 100,
+              ticks: { color: '#FF8787', font: { weight: 'bold' },
+                callback: v => v + '%' },
+              grid: { color: 'rgba(255,135,135,0.1)' }
+            },
+            yTime: {
+              type: 'linear', position: 'right',
+              min: 0, max: Math.ceil(maxTime / 30) * 30,
+              ticks: { color: '#74C0FC', font: { weight: 'bold' },
+                callback: v => v + '초' },
+              grid: { drawOnChartArea: false }
+            },
+            x: { grid: { display: false },
+              ticks: { font: { size: 10 }, maxRotation: 30 } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => {
+                  const idx = items[0].dataIndex;
+                  const act = actLabels[idx] || '';
+                  // "왼손 A" → "🖐️ 왼손 운지 읽기", "오른손 B" → "🤚 오른손 지공 막기" 등
+                  const actMap = {
+                    '왼손 A':  '🖐️ 왼손 — 운지 읽기',
+                    '왼손 B':  '🖐️ 왼손 — 지공 막기',
+                    '오른손 A':'🤚 오른손 — 운지 읽기',
+                    '오른손 B':'🤚 오른손 — 지공 막기',
+                    '양손 A':  '🙌 양손 — 운지 읽기',
+                    '양손 B':  '🙌 양손 — 지공 막기',
+                  };
+                  const actName = actMap[act] || act;
+                  return [items[0].label, actName];
+                },
+                label: ctx => ctx.dataset.label === '정답률 (%)'
+                  ? ` 정답률: ${ctx.parsed.y}%`
+                  : ` 소요시간: ${ctx.parsed.y}초`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderWrongAnalysis() {
+      const el = document.getElementById('wrong-analysis');
+      const content = document.getElementById('wrong-analysis-content');
+      if (!el || !content) return;
+
+      const entries = Object.entries(state.wrongNotes)
+        .sort((a, b) => b[1] - a[1]);  // 오답 많은 순 정렬
+
+      if (entries.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+
+      el.style.display = 'block';
+      const topNote = entries[0];
+      const total   = Object.values(state.wrongNotes).reduce((s, v) => s + v, 0);
+
+      // 가장 많이 틀린 음 강조
+      const topHTML = `
+        <div style="background:#FFF9DB; border:2px dashed #FAB005; border-radius:14px;
+          padding:10px 14px; margin-bottom:10px; text-align:center;">
+          😓 이번에 <b style="color:#e03131; font-size:1.2rem;">'${topNote[0]}'</b>을(를)
+          가장 많이 틀렸어요! (${topNote[1]}번)<br>
+          <span style="font-size:0.95rem; color:#666;">
+            📖 참고하기에서 운지를 다시 확인해봐요!
+          </span>
+        </div>`;
+
+      // 전체 오답 목록
+      const listHTML = entries.map(([name, cnt]) => {
+        const pct = Math.round(cnt / total * 100);
+        const barColor = cnt === topNote[1] ? '#FF8787' : '#FFD43B';
+        return `
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <span style="font-family:'Jua'; font-size:1.1rem; color:#444;
+              min-width:60px;">${name}</span>
+            <div style="flex:1; background:#f0f0f0; border-radius:8px; height:18px; overflow:hidden;">
+              <div style="width:${pct}%; background:${barColor};
+                height:100%; border-radius:8px; transition:width 0.4s;"></div>
+            </div>
+            <span style="font-family:'Nanum Gothic'; font-size:0.95rem;
+              color:#888; min-width:30px;">${cnt}번</span>
+          </div>`;
+      }).join('');
+
+      content.innerHTML = topHTML + listHTML;
+    }
+
+    function renderHistoryTable() {
+      const list    = document.getElementById('history-list');
+      if (!list) return;
+      const history = JSON.parse(localStorage.getItem('recorder_history') || '[]');
+      if (history.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:20px; color:#aaa; font-family:'Nanum Gothic';">아직 학습 기록이 없어요. <br>문제를 풀면 이곳에 기록이 쌓여요!</div>`;
+        return;
+      }
+      list.innerHTML = history.map(item => `
+        <div style="background:white; border:2px solid #eee; border-radius:15px; padding:10px 15px; display:flex; justify-content:space-between; align-items:center; font-family:'Nanum Gothic'; box-shadow:2px 2px 5px rgba(0,0,0,0.02);">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="background:#FFE3E3; color:#FF8787; padding:2px 8px; border-radius:8px; font-weight:800; font-size:0.9rem;">${item.date}</span>
+            <span style="font-weight:bold; color:#444;">${item.act}</span>
+          </div>
+          <div style="display:flex; gap:12px; font-weight:800;">
+            <span style="color:#FF6B6B;">${item.acc}</span>
+            <span style="color:#1976D2;">${item.time}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =============================================
+    //  RECORDER SVG DRAW
+    // =============================================
+    // lockedHoles: 처음부터 막힌 상태로 고정 (클릭 불가) - 오른손 연습 B에서 0~3번 고정용
+    function drawRecorder(containerId, filledHoles, halfThumb, interactive = false, lockedHoles = []) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const imgUrl = 'https://lh3.googleusercontent.com/d/1MQGHJ5ez0qynf0hs5wLVrW0p83rP-vFh';
+      const VW = 180, VH = 520;
+      const viewY = 35, viewH = 485;
+      const CX = 80;
+
+      const holeData = [
+        { id: 1, cy: 294, r: 7, double: false },
+        { id: 2, cy: 264, r: 7, double: false },
+        { id: 3, cy: 234, r: 7, double: false },
+        { id: 4, cy: 204, r: 7, double: false },
+        { id: 5, cy: 174, r: 7, double: false },
+        { id: 6, cy: 144, r: 6, double: true  },
+        { id: 7, cy: 107, r: 6, double: true  },
+      ];
+      const hole0Y = 294;
+
+      // 0~3번(왼손): 파란색 / 4~7번(오른손): 검정색 / 잠긴 구멍: 진한 파란색
+      const LEFT_HOLES = [0, 1, 2, 3];
+      const mkFill = (f, locked, holeId) => {
+        if (locked) return '#1D4ED8';
+        if (!f) return 'rgba(255,255,255,0.45)';
+        return LEFT_HOLES.includes(holeId) ? '#1565C0' : '#1a1a1a';
+      };
+      const mkStroke = (f, locked, holeId) => {
+        if (locked) return '#1565C0';
+        if (!f) return 'rgba(0,0,0,0.5)';
+        return LEFT_HOLES.includes(holeId) ? '#1565C0' : '#000';
+      };
+      const cur = (isInteractive, isLocked) => (isInteractive && !isLocked) ? 'pointer' : 'default';
+
+      const f0       = filledHoles.includes(0);
+      const locked0  = lockedHoles.includes(0);
+
+      const holesHTML = holeData.map(h => {
+        const f      = filledHoles.includes(h.id);
+        const locked = lockedHoles.includes(h.id);
+        const fill   = mkFill(f, locked, h.id);
+        const stroke = mkStroke(f, locked, h.id);
+        const cursor = cur(interactive, locked);
+        if (h.double) return `<g id="hole-${h.id}-${containerId}" style="cursor:${cursor};">
+            <circle cx="${CX-7}" cy="${h.cy}" r="${h.r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="${CX+7}" cy="${h.cy}" r="${h.r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          </g>`;
+        return `<circle id="hole-${h.id}-${containerId}" cx="${CX}" cy="${h.cy}" r="${h.r}"
+          fill="${fill}" stroke="${stroke}" stroke-width="2" style="cursor:${cursor};"/>`;
+      }).join('');
+
+      const labelsHTML = holeData.map(h => {
+        const locked = lockedHoles.includes(h.id);
+        const color  = locked ? '#1565C0' : LEFT_HOLES.includes(h.id) ? '#1565C0' : '#1a1a1a';
+        return `<text x="${CX-40}" y="${h.cy+6}" font-size="18" fill="${color}" text-anchor="middle" font-weight="bold"
+          stroke="white" stroke-width="3" paint-order="stroke fill" pointer-events="none">${h.id}</text>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div style="position:relative; width:100%; height:560px; display:flex; justify-content:center; align-items:center;">
+          <svg viewBox="0 ${viewY} ${VW} ${viewH}" preserveAspectRatio="xMidYMid meet"
+               style="height:560px; width:auto;" xmlns="http://www.w3.org/2000/svg">
+            <g id="recorder-and-holes">
+              <image href="${imgUrl}" x="${CX-50}" y="0" width="100" height="${VH}" preserveAspectRatio="xMidYMid meet"/>
+              <g style="cursor:${cur(interactive, locked0)};" onclick="event.stopPropagation();">
+                <line x1="${CX+10}" y1="${hole0Y}" x2="${CX+24}" y2="${hole0Y}"
+                  stroke="${locked0 ? '#1D4ED8' : '#1565C0'}" stroke-dasharray="3,2" stroke-width="2" opacity="0.8"/>
+                <circle id="hole-0-${containerId}" cx="${CX+36}" cy="${hole0Y}" r="9"
+                  fill="${mkFill(f0, locked0, 0)}" stroke="${locked0 ? '#1D4ED8' : '#1565C0'}" stroke-width="2.5"/>
+                <text x="${CX+52}" y="${hole0Y+6}" font-size="18"
+                  fill="${locked0 ? '#1D4ED8' : '#1565C0'}" font-weight="bold"
+                  stroke="white" stroke-width="4" paint-order="stroke fill" pointer-events="none">0뒤</text>
+              </g>
+              ${holesHTML}
+              ${labelsHTML}
+            </g>
+          </svg>
+        </div>`;
+
+      if (interactive) {
+        // 0번 뒤 구멍: 잠긴 경우 클릭 무시
+        const el0 = document.getElementById(`hole-0-${containerId}`);
+        if (el0 && !locked0) {
+          el0.parentElement.addEventListener('click', () => {
+            const on = state.activeHoles.includes(0);
+            state.activeHoles = on ? state.activeHoles.filter(x => x !== 0) : [...state.activeHoles, 0];
+            el0.setAttribute('fill', mkFill(state.activeHoles.includes(0), false, 0));
+          });
+        }
+        holeData.forEach(h => {
+          const el     = document.getElementById(`hole-${h.id}-${containerId}`);
+          const locked = lockedHoles.includes(h.id);
+          if (!el || locked) return;  // 잠긴 구멍은 이벤트 등록 안 함
+          el.addEventListener('click', () => {
+            const on   = state.activeHoles.includes(h.id);
+            state.activeHoles = on ? state.activeHoles.filter(x => x !== h.id) : [...state.activeHoles, h.id];
+            const fill = mkFill(state.activeHoles.includes(h.id), false, h.id);
+            if (h.double) el.querySelectorAll('circle').forEach(c => c.setAttribute('fill', fill));
+            else          el.setAttribute('fill', fill);
+          });
+        });
+      }
+    }
+
+    // =============================================
+    //  REFERENCE MODAL
+    // =============================================
+    function openRef() {
+      const modal = document.getElementById('ref-modal');
+      const title = document.getElementById('ref-title');
+      const tbody = document.getElementById('ref-table-body');
+      modal.style.display = 'flex';
+
+      const fl = getFingeringLabel();
+      const banner = document.getElementById('ref-fingering-banner');
+      if (banner) {
+        if (state.fingeringType === 'baroque') {
+          banner.style.background = '#FFF8E1'; banner.style.border = '1.5px solid #FFB74D'; banner.style.color = '#7A5800';
+          banner.innerHTML = '🎵 현재 <b>바로크식(B)</b> 운지법이에요. <b>파(F4)</b>만 독일식과 달라요.';
+        } else {
+          banner.style.background = '#EBFBEE'; banner.style.border = '1.5px solid #8CE99A'; banner.style.color = '#2f9e44';
+          banner.innerHTML = '🎵 현재 <b>독일식(G)</b> 운지법이에요. <b>파(F4)</b>만 바로크식과 달라요.';
+        }
+      }
+      let targetNotes;
+      if (state.set === 1) {
+        title.innerHTML = '📖 리코더 운지표 (높은 레 ~ 솔) ' + fl;
+        const names = ['높은 레', '높은 도', '시', '라', '솔'];
+        targetNotes = ALL_NOTES.filter(n => names.includes(n.name))
+          .sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
+      } else if (state.set === 2) {
+        title.innerHTML = '📖 리코더 운지표 (파 ~ 낮은 도) ' + fl;
+        const names = ['파', '미', '레', '낮은 도'];
+        targetNotes = ALL_NOTES.filter(n => names.includes(n.name))
+          .sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
+      } else {
+        title.innerHTML = '📖 리코더 운지표 (전체 9개 음) ' + fl;
+        const names = ['높은 레','높은 도','시','라','솔','파','미','레','낮은 도'];
+        targetNotes = ALL_NOTES.filter(n => names.includes(n.name))
+          .sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
+      }
+
+      // 손가락 설명 (선택한 운지법 기준)
+      const fingerInfo = {
+        '높은 레': '중지(2번) 한 개',
+        '높은 도': '엄지(0번) + 중지(2번)',
+        '시':      '엄지(0번) + 검지(1번)',
+        '라':      '엄지(0번) + 검지(1번) + 중지(2번)',
+        '솔':      '왼손 4개(0,1,2,3번) 전부',
+        '파':      state.fingeringType === 'baroque'
+                     ? '왼손 4개 + 오른손 중지·약지(5,6번) — 포크 운지'
+                     : '왼손 4개 + 오른손 검지(4번)',
+        '미':      '왼손 4개 + 오른손 검지·중지(4,5번)',
+        '레':      '양손 7개(0,1,2,3,4,5,6번)',
+        '낮은 도': '전부 막기 (0~7번)'
+      };
+
+      tbody.innerHTML = targetNotes.map((n, idx) => {
+        const rowBg = idx % 2 === 0 ? 'white' : '#fff9f9';
+        // 파(F4)만 다름: 현재 선택하지 않은 운지법을 안내
+        let altNote = '';
+        if (n.name === '파') {
+          if (state.fingeringType === 'german') {
+            altNote = `<div style="margin-top:5px; padding:5px 10px; background:#FFF8E1;
+                border-left:4px solid #FFD600; border-radius:0 8px 8px 0;
+                font-family:'Nanum Gothic'; font-size:1rem; color:#7A5800; line-height:1.5;">
+                🎵 <b>바로크식(B)</b>: <b style="font-size:1.1rem;">0+1+2+3+5+6</b>
+                <span style="font-size:0.92rem;">(4번 열고 5·6번 막기)</span>
+              </div>`;
+          } else {
+            altNote = `<div style="margin-top:5px; padding:5px 10px; background:#E3F2FD;
+                border-left:4px solid #1565C0; border-radius:0 8px 8px 0;
+                font-family:'Nanum Gothic'; font-size:1rem; color:#1565C0; line-height:1.5;">
+                🎵 <b>독일식(G)</b>: <b style="font-size:1.1rem;">0+1+2+3+4</b>
+                <span style="font-size:0.92rem;">(4번까지 순서대로)</span>
+              </div>`;
+          }
+        }
+        return `
+        <tr style="background:${rowBg};">
+          <td style="padding:4px 10px; border-bottom:1px solid #eee;
+              font-weight:bold; color:#FF8787; font-size:1.3rem; text-align:center; vertical-align:middle;">
+            ${n.name}
+          </td>
+          <td style="padding:4px 10px; border-bottom:1px solid #eee;">
+            <div style="font-family:'Nanum Gothic'; font-weight:bold;
+                color:#1565C0; font-size:1.2rem; text-align:center;">
+              ${n.holes.join('+')}
+            </div>
+            <div style="font-size:0.95rem; color:#888; margin-top:1px; text-align:center;">
+              ${fingerInfo[n.name] || '-'}
+            </div>
+            ${altNote}
+          </td>
+        </tr>`;
+      }).join('');
+
+      // 기존 하단 노트 제거
+      const existingNote = document.getElementById('ref-baroque-note');
+      if (existingNote) existingNote.remove();
+    }
+
+    function closeRef() { document.getElementById('ref-modal').style.display = 'none'; }
+
+    function renderSets() {
+      const set1Comp = state.completedActs[1] && state.completedActs[1].includes('B');
+      document.getElementById('set2-card').classList.toggle('locked', !set1Comp);
+      document.getElementById('set2-ico').innerText = set1Comp ? '🔹' : '🔒';
+      const drawProg = s => ALL_NOTES.filter(n => n.set === s)
+        .map(n => `<div style="width:10px;height:10px;border-radius:50%;background:${state.doneNotes[s].includes(n.id)?'#FFA8A8':'#ddd'}"></div>`).join('');
+      document.getElementById('set1-prog').innerHTML = drawProg(1);
+      document.getElementById('set2-prog').innerHTML = drawProg(2);
+    }
+
+    function selectSet(s) {
+      if (s === 2 && !(state.completedActs[1] && state.completedActs[1].includes('B'))) return;
+      if (s === 3 && !state.completedActs[2].includes('B')) return;
+      state.set = s;
+      showScreen('settings-screen');
+    }
+  </script>
+
+<script>
+/* 체험 모드 안내 배너 (전 앱 일관) */
+(function () {
+  function isDemo() {
+    try {
+      if ((location.hash || '').indexOf('#c=') === 0) return false;
+      if (typeof google !== 'undefined' && google.script && google.script.run) return false;
+      if (localStorage.getItem('recorder_exec_url')) return false;
+      return true;
+    } catch (e) { return true; }
+  }
+  function show() {
+    if (document.getElementById('__demoBar')) return;
+    if (!isDemo()) return;
+    var bar = document.createElement('div');
+    bar.id = '__demoBar';
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:9px 38px calc(9px + env(safe-area-inset-bottom)) 14px;text-align:center;font-family:sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,0.25);';
+    bar.textContent = '체험 모드예요 · 활동 기록은 이 기기에만 저장돼요(이어하기 가능). 선생님이 구글 시트를 연결하면 시트에 저장됩니다.';
+    var x = document.createElement('button');
+    x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.textContent = '\u2715';
+    x.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:6px;';
+    x.onclick = function () { try { bar.remove(); } catch (e) { bar.style.display = 'none'; } };
+    bar.appendChild(x);
+    document.body.appendChild(bar);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', show);
+  } else { show(); }
+})();
+</script>
+</body>
+</html>
