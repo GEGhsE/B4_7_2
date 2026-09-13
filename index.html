@@ -337,9 +337,17 @@
 
     .login-inner {
       background: white; border: 4px solid var(--border);
-      border-radius: 30px; padding: 30px 35px; width: 100%; max-width: 540px;
+      border-radius: 30px; padding: 22px 30px; width: 100%; max-width: 540px;
       box-shadow: 6px 6px 0 rgba(0,0,0,0.08);
+      transition: max-width 0.25s ease;
     }
+    /* 운지법 선택이 함께 뜰 때만 넓어져서 2단으로 나뉨 */
+    .login-inner.wide { max-width: 900px; }
+
+    .login-cols {
+      display: flex; align-items: flex-start; gap: 24px; width: 100%;
+    }
+    .login-col { flex: 1; min-width: 0; }
 
     .btn-round {
       padding: 14px 60px; border: 3px solid var(--border); border-radius: 35px;
@@ -496,7 +504,7 @@
   <div class="binder-scale-wrapper" id="binder-scale-wrapper">
   <div class="binder-container" id="binder-container">
     <div class="index-tabs">
-      <div class="index-tab tab-start active" id="tab-start" onclick="goTab('welcome-screen')">살펴보기</div>
+      <div class="index-tab tab-start active" id="tab-start" onclick="openIntro()">살펴보기</div>
       <div class="index-tab tab-setup" id="tab-setup" onclick="state.set=1; showScreen('settings-screen');">왼손<br>연습</div>
       <div class="index-tab tab-play"  id="tab-play"
         onclick="if(!state.completedActs[1].includes('B')){alert('먼저 왼손 연습 B활동(지공 막기)을 완료해야 해요!');}else{state.set=2; showScreen('settings-screen');}">
@@ -546,50 +554,58 @@
         </div>
 
         <!-- SCREEN: LOGIN -->
-        <div id="login-screen" class="screen" style="justify-content: flex-start; padding-top: 40px;">
-          <button class="sub-badge btn-spring-blue" style="margin-bottom: 25px;"
+        <div id="login-screen" class="screen" style="justify-content: flex-start; padding-top: 10px;">
+          <button class="sub-badge btn-spring-blue" style="margin-bottom: 10px;"
             onclick="currentOnboarding=0; renderOnboarding(); showScreen('welcome-screen')">← 처음으로</button>
           <!-- 학생 명단 로딩 상태 표시 -->
-          <div id="student-load-status" style="margin-bottom:12px; padding:8px 18px; border-radius:12px;
+          <div id="student-load-status" style="margin-bottom:10px; padding:6px 18px; border-radius:12px;
             font-family:'Nanum Gothic'; font-size:1.1rem; text-align:center;
             background:#FFF9C4; border:2px solid #FFD600; color:#7A5800;">
             ⏳ 학생 명단 불러오는 중...
           </div>
           <div class="login-inner">
-            <h2 style="margin-bottom:20px; text-align:center;">👋 본인 확인</h2>
-            <div style="margin-bottom:15px;">
-              <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:8px;">이름을 선택하세요</label>
-              <select id="student-select" class="input-tag" style="font-size:1.4rem; width:100%; cursor:pointer;">
-                <option value="">-- 이름 선택 --</option>
-              </select>
-              <button id="start-with-name-btn" class="btn-round btn-spring-pink"
-                style="width:100%; margin-top:14px;"
-                onclick="startWithSelectedName()">시작하기 →</button>
-            </div>
-            <div id="name-panel" style="display:none; margin-top: 20px;">
-              <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:10px;">본인의 이름을 선택하세요</label>
-              <div id="name-options" style="display:flex; flex-direction:column; gap:12px; width:100%;"></div>
-            </div>
-            <!-- 리코더 종류 선택 -->
-            <div id="fingering-panel" style="display:none; margin-top:20px;">
-              <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:12px;">🎵 리코더 종류를 선택하세요</label>
-              <div style="display:flex; gap:12px; width:100%;">
-                <button class="btn-round" style="flex:1; margin-top:0; padding:14px 8px; font-size:1.25rem;
-                  background:#E3F2FD; border-color:#1565C0; color:#1565C0; box-shadow:0 3px 0 #1565C0;"
-                  onclick="selectFingeringAndProceed('german')">
-                  🎵 독일식(G)
-                </button>
-                <button class="btn-round" style="flex:1; margin-top:0; padding:14px 8px; font-size:1.25rem;
-                  background:#FFF8E1; border-color:#E65100; color:#E65100; box-shadow:0 3px 0 #E65100;"
-                  onclick="selectFingeringAndProceed('baroque')">
-                  🎶 바로크식(B)
-                </button>
+            <h2 style="margin-bottom:14px; text-align:center;">👋 본인 확인</h2>
+            <div class="login-cols">
+              <div class="login-col">
+                <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:8px;">이름을 선택하세요</label>
+                <select id="student-select" class="input-tag" style="font-size:1.4rem; width:100%; cursor:pointer;">
+                  <option value="">-- 이름 선택 --</option>
+                </select>
+                <button id="start-with-name-btn" class="btn-round btn-spring-pink"
+                  style="width:100%; margin-top:12px;"
+                  onclick="startWithSelectedName()">시작하기 →</button>
+                <div id="name-panel" style="display:none; margin-top: 16px;">
+                  <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:10px;">본인의 이름을 선택하세요</label>
+                  <div id="name-options" style="display:flex; flex-direction:column; gap:12px; width:100%;"></div>
+                </div>
               </div>
-              <div style="margin-top:10px; font-family:'Nanum Gothic'; font-size:1rem;
-                color:#888; line-height:1.7; text-align:center; background:#f9f9f9;
-                border-radius:10px; padding:8px 12px;">
-                💡 <b>파(F)</b> 운지법만 달라요!<br>
-                독일식: <b style="color:#1565C0;">0+1+2+3+4</b> &nbsp;|&nbsp; 바로크식: <b style="color:#E65100;">0+1+2+3+5+6</b>
+              <!-- 리코더 종류 선택 (이름을 고르면 오른쪽에 나타남) -->
+              <div id="fingering-panel" class="login-col" style="display:none;">
+                <label style="font-size:1.5rem; color:#888; display:block; margin-bottom:8px;">🎵 리코더 종류를 선택하세요</label>
+                <div style="display:flex; gap:12px; width:100%;">
+                  <button class="btn-round" style="flex:1; margin-top:0; padding:12px 8px; font-size:1.25rem;
+                    background:#E3F2FD; border-color:#1565C0; color:#1565C0; box-shadow:0 3px 0 #1565C0;"
+                    onclick="selectFingeringAndProceed('german')">
+                    🎵 독일식(G)
+                  </button>
+                  <button class="btn-round" style="flex:1; margin-top:0; padding:12px 8px; font-size:1.25rem;
+                    background:#FFF8E1; border-color:#E65100; color:#E65100; box-shadow:0 3px 0 #E65100;"
+                    onclick="selectFingeringAndProceed('baroque')">
+                    🎶 바로크식(B)
+                  </button>
+                </div>
+                <div style="margin-top:10px; font-family:'Nanum Gothic'; font-size:1rem;
+                  color:#888; line-height:1.6; text-align:center; background:#f9f9f9;
+                  border-radius:10px; padding:8px 12px;">
+                  💡 <b>파(F)</b> 운지법만 달라요!<br>
+                  독일식:
+                  <b style="color:#1565C0;">0+1+2+3</b><span style="color:#bbb;">+</span><b style="color:#E8590C; background:#FFF4E6; border-radius:4px; padding:0 4px;">4</b>
+                  &nbsp;|&nbsp; 바로크식:
+                  <b style="color:#1565C0;">0+1+2+3</b><span style="color:#bbb;">+</span><b style="color:#E8590C; background:#FFF4E6; border-radius:4px; padding:0 4px;">5+6</b><br>
+                  <span style="font-size:0.92rem; color:#aaa;">
+                    <b style="color:#1565C0;">파랑</b>은 왼손, <b style="color:#E8590C;">주황</b>은 오른손이에요
+                  </span>
+                </div>
               </div>
             </div>
             <button id="login-next-btn" class="btn-round btn-spring-pink" style="display:none; width:100%; margin-top:20px;" onclick="showScreen('main-menu-screen')">메뉴로 이동 →</button>
@@ -603,7 +619,7 @@
             <!-- ============================================ -->
             <!--  ⚙️ 선생님 설정 (학생 링크로 온 경우 JS가 통째로 숨김) -->
             <!-- ============================================ -->
-            <div id="teacher-settings-wrap" style="margin-top:20px; border-top:2px dashed #eee; padding-top:16px;">
+            <div id="teacher-settings-wrap" style="margin-top:14px; border-top:2px dashed #eee; padding-top:12px;">
 
               <!-- 평소엔 이 버튼만 보임 -->
               <button id="teacher-settings-toggle" onclick="toggleTeacherPanel()"
@@ -701,7 +717,7 @@
               <h3 id="set-guide-title" style="margin:0; font-family:'Jua'; font-size:2.2rem; color:#1976D2;">왼손 연습 (1세트)</h3>
               <p id="set-guide-desc" style="font-family:'Nanum Gothic'; margin-top:10px; color:#444; font-size:1.2rem; line-height:1.6;">
                 <b>시, 라, 솔, 높은 도, 높은 레</b>를 배워요.<br>
-                왼손의 엄지(0번)와 검지~약지(1~3번) 구멍을<br>정확하게 막는 것이 중요해요!
+                <b style="color:#1565C0;">왼손</b>의 엄지(<b style="color:#1565C0;">0</b>번)와 검지~약지(<b style="color:#1565C0;">1</b>~<b style="color:#1565C0;">3</b>번) 구멍을<br>정확하게 막는 것이 중요해요!
               </p>
             </div>
           </div>
@@ -937,7 +953,8 @@
           <button onclick="closeRef()" style="position:absolute; top:12px; right:14px; width:34px; height:34px; border-radius:50%; cursor:pointer; line-height:1; display:flex; align-items:center; justify-content:center;" class="btn-spring-pink">✕</button>
           <h3 id="ref-title" style="margin-bottom:4px; font-family:'Jua'; font-size:1.9rem; color:#4A4A4A;">📖 리코더 운지표</h3>
           <p style="font-family:'Nanum Gothic'; font-size:1.15rem; color:#888; margin-bottom:8px; border-bottom:2px dashed #eee; padding-bottom:7px;">
-            구멍번호: <b>0</b>=왼손엄지(뒤) · <b>1·2·3</b>=왼손 · <b>4·5·6·7</b>=오른손</p>
+            구멍번호: <b style="color:#1565C0;">0</b>=왼손엄지(뒤) · <b style="color:#1565C0;">1·2·3</b>=왼손 · <b style="color:#E8590C;">4·5·6·7</b>=오른손<br>
+            <span style="font-size:1.02rem;"><b style="color:#1565C0;">왼손</b>은 파랑이고 번호가 왼쪽에, <b style="color:#E8590C;">오른손</b>은 주황이고 번호가 오른쪽에 있어요.</span></p>
           <div id="ref-fingering-banner" style="margin-bottom:8px; padding:7px 14px;
             border-radius:12px; font-family:'Nanum Gothic'; font-size:1.05rem; text-align:center;">
           </div>
@@ -1109,8 +1126,13 @@
             .replace(/line-height:\s*1\.85/g,   'line-height:1.5')
             .replace(/font-size:\s*1\.45rem/g,  'font-size:1.45rem')
             .replace(/margin-bottom:\s*6px/g,   'margin-bottom:3px');
+          // 그림은 구글 제미나이로 만들었습니다. 출처를 그림 아래에 작게 적습니다.
+          const credit = `<div style="flex-shrink:0; margin-top:2px; font-family:'Nanum Gothic';
+            font-size:0.82rem; color:#aaa; text-align:right; letter-spacing:-0.2px;">
+            그림 · Google Gemini로 만듦</div>`;
           layoutBody = `
             ${imgTag}
+            ${credit}
             ${textPart ? `<div style="flex-shrink:0; margin-top:4px;">${textPart}</div>` : ''}
           `;
         }
@@ -1145,7 +1167,12 @@
     }
 
     function nextOnboardingCard() {
-      if (currentOnboarding === 0) { showScreen('login-screen'); return; }
+      if (currentOnboarding === 0) {
+        // 이미 로그인했으면 로그인 화면으로 되돌아가지 않고 다음 장으로 갑니다.
+        if (state.user) { currentOnboarding = 1; renderOnboarding(); return; }
+        showScreen('login-screen');
+        return;
+      }
       if (currentOnboarding < ONBOARDING_CARDS.length - 1) {
         currentOnboarding++;
         renderOnboarding();
@@ -1219,7 +1246,7 @@
       currentOnboarding = 0;
       renderOnboarding();
       updateMainMenu();
-      hideTeacherMenuForStudent();   // 학생용 링크(#c=)면 ⚙️ 선생님 설정 먼저 제거
+      hideTeacherMenuForStudent();   // 학생용 링크(#c=)면 ⚙️ 선생님 메뉴 먼저 제거
       await loadStudents();          // (명단 로드가 느려도 메뉴는 이미 숨겨진다)
     });
 
@@ -1397,7 +1424,7 @@
     }
 
     // ============================================================
-    //  학생일 때 ⚙️ 선생님 설정를 화면에서 완전히 제거
+    //  학생일 때 ⚙️ 선생님 메뉴를 화면에서 완전히 제거
     //  - 주소 뒤에 #c= 가 있으면 = 학생용 링크로 접속한 것
     //  - remove()로 DOM에서 통째로 삭제 (숨기기 아님 → 개발자도구로도 못 찾음)
     // ============================================================
@@ -1648,17 +1675,17 @@
         title.innerHTML = '왼손 연습 (1세트)' + gasLabel;
         title.style.color = t.titleColor;
         desc.innerHTML = `<b>시, 라, 솔, 높은 도, 높은 레</b>를 배워요.<br>
-          왼손의 엄지(0번)와 검지~약지(1~3번) 구멍을<br>정확하게 막는 것이 중요해요!`;
+          <b style="color:${HOLE_COLOR_LEFT};">왼손</b>의 엄지(${holeNums([0])}번)와 검지~약지(${holeNums([1])}~${holeNums([3])}번) 구멍을<br>정확하게 막는 것이 중요해요!`;
       } else if (state.set === 2) {
         title.innerHTML = '오른손 연습 (2세트)' + gasLabel;
         title.style.color = t.titleColor;
         desc.innerHTML = `<b>파, 미, 레, 낮은 도</b>를 배워요.<br>
-          왼손은 모두 막은 채로 오른손 검지~새끼(4~7번)를<br>추가로 사용해요!`;
+          <b style="color:${HOLE_COLOR_LEFT};">왼손</b>은 모두 막은 채로 <b style="color:${HOLE_COLOR_RIGHT};">오른손</b> 검지~새끼(${holeNums([4])}~${holeNums([7])}번)를<br>추가로 사용해요!`;
       } else {
         title.innerHTML = '양손 연습 (3세트)' + gasLabel;
         title.style.color = t.titleColor;
         desc.innerHTML = `<b>9개 음 전체</b>를 섞어서 연습해요!<br>
-          왼손과 오른손을 모두 활용한 <b>종합 마스터</b> 단계예요.`;
+          <b style="color:${HOLE_COLOR_LEFT};">왼손</b>과 <b style="color:${HOLE_COLOR_RIGHT};">오른손</b>을 모두 활용한 <b>종합 마스터</b> 단계예요.`;
       }
     }
 
@@ -1685,6 +1712,16 @@
         activeTab.style.setProperty('color', 'black', 'important');
         activeTab.style.setProperty('font-weight', 'bold', 'important');
       }
+    }
+
+    /* 살펴보기 탭 —
+       0번 장은 '로그인하여 시작하기' 단추만 있는 표지라서,
+       로그인한 뒤에 이 장이 뜨면 누를 것이 로그인밖에 없습니다.
+       그래서 실제 안내가 시작되는 1번 장부터 보여 줍니다. */
+    function openIntro() {
+      currentOnboarding = state.user ? 1 : 0;
+      renderOnboarding();
+      goTab('welcome-screen');
     }
 
     function goTab(sid) {
@@ -1727,6 +1764,8 @@
         selectFingeringAndProceed(savedFingering);
       } else {
         document.getElementById('fingering-panel').style.display = 'block';
+        const card = document.querySelector('#login-screen .login-inner');
+        if (card) card.classList.add('wide');   // 2단으로 넓히기
       }
     }
 
@@ -1734,6 +1773,8 @@
       // 부품 1: 운지법 적용 + 운지 선택 패널 숨김
       applyFingeringType(type);
       document.getElementById('fingering-panel').style.display = 'none';
+      const loginCard = document.querySelector('#login-screen .login-inner');
+      if (loginCard) loginCard.classList.remove('wide');   // 원래 폭으로
 
       // 부품 2: "진도 불러오는 중..." 로딩 표시
       const loadingEl = document.getElementById('progress-loading');
@@ -2304,13 +2345,13 @@
       if (!selectedNote) return;
 
       // 선택한 음과 정답 지공 번호
-      const corrNums = correctNote.holes.join(', ');
-      const selNums  = selectedNote.holes.join(', ');
+      const corrNums = holeNums(correctNote.holes, ', ');
+      const selNums  = holeNums(selectedNote.holes, ', ');
 
       const msg =
         `<b style="color:#FF8787;">'${selectedName}'</b>${josa(selectedName, '이', '가')} 아니에요!<br><br>` +
-        `'${selectedName}'의 지공은 <b>${selNums}번</b>이지만,<br>` +
-        `이 운지의 지공은 <b style="color:#1565C0;">${corrNums}번</b>이에요.<br><br>` +
+        `'${selectedName}'의 지공은 ${selNums}<b>번</b>이지만,<br>` +
+        `이 운지의 지공은 ${corrNums}<b>번</b>이에요.<br><br>` +
         `왼쪽 그림을 보고 다시 찾아봐요! 🎵<br><span style="color:#888; font-size:1rem;">📖 참고하기에서 운지표를 확인해봐요!</span>`;
 
       document.getElementById('hint-msg').innerHTML = msg;
@@ -2360,17 +2401,17 @@
         const needZero = corrHoles.includes(0);
         const hasZero  = userHoles.includes(0);
         if (needZero && !hasZero)
-          msg += `💡 <b>0번(뒤)</b>을 막는 것을 잊지 마세요!<br>`;
+          msg += `💡 <b style="color:${HOLE_COLOR_LEFT};">0번(뒤)</b>을 막는 것을 잊지 마세요!<br>`;
         else if (!needZero && hasZero)
-          msg += `💡 <b>0번(뒤)</b>을 열어야 해요!<br>`;
+          msg += `💡 <b style="color:${HOLE_COLOR_LEFT};">0번(뒤)</b>을 열어야 해요!<br>`;
       } else if (state.set === 2 || (state.set === 3 && needsRightHand)) {
-        msg += `💡 파란 구멍(0~3번)은 왼손으로 모두 막아요. 오른손 구멍만 조절하면 돼요!<br>`;
+        msg += `💡 <b style="color:${HOLE_COLOR_LEFT};">파란 구멍(0~3번)</b>은 왼손으로 모두 막아요. <b style="color:${HOLE_COLOR_RIGHT};">주황 구멍</b>만 조절하면 돼요!<br>`;
       }
 
       if (shouldAdd.length > 0)
-        msg += `➕ <b>${shouldAdd.join(', ')}번</b>을 더 막아요!`;
+        msg += `➕ ${holeNums(shouldAdd, ', ')}<b>번</b>을 더 막아요!`;
       else if (shouldRemove.length > 0)
-        msg += `➖ <b>${shouldRemove.join(', ')}번</b>을 떼어요!`;
+        msg += `➖ ${holeNums(shouldRemove, ', ')}<b>번</b>을 떼어요!`;
       else
         msg += `위치가 조금 달라요. 오른쪽 리코더 그림을 참고해봐요!`;
 
@@ -2778,6 +2819,16 @@
     // =============================================
     //  RECORDER SVG DRAW
     // =============================================
+    // 지공 번호 색: 왼손(0~3번)은 파랑, 오른손(4~7번)은 주황 — 리코더 그림의 구멍 색과 같게 맞춘다.
+    const HOLE_COLOR_LEFT  = '#1565C0';
+    const HOLE_COLOR_RIGHT = '#E8590C';
+    function holeColor(h) { return h <= 3 ? HOLE_COLOR_LEFT : HOLE_COLOR_RIGHT; }
+    // 지공 번호 배열을 손 색깔이 입혀진 HTML로 만든다. 예: holeNums([0,1,2,3,4], '+')
+    function holeNums(holes, sep = '+') {
+      return holes.map(h => `<b style="color:${holeColor(h)};">${h}</b>`).join(
+        `<span style="color:#bbb;">${sep}</span>`);
+    }
+
     // lockedHoles: 처음부터 막힌 상태로 고정 (클릭 불가) - 오른손 연습 B에서 0~3번 고정용
     function drawRecorder(containerId, filledHoles, halfThumb, interactive = false, lockedHoles = []) {
       const container = document.getElementById(containerId);
@@ -2798,17 +2849,17 @@
       ];
       const hole0Y = 294;
 
-      // 0~3번(왼손): 파란색 / 4~7번(오른손): 검정색 / 잠긴 구멍: 진한 파란색
+      // 0~3번(왼손): 파란색 / 4~7번(오른손): 주황색 / 잠긴 구멍: 진한 파란색
       const LEFT_HOLES = [0, 1, 2, 3];
       const mkFill = (f, locked, holeId) => {
         if (locked) return '#1D4ED8';
         if (!f) return 'rgba(255,255,255,0.45)';
-        return LEFT_HOLES.includes(holeId) ? '#1565C0' : '#1a1a1a';
+        return holeColor(holeId);
       };
       const mkStroke = (f, locked, holeId) => {
-        if (locked) return '#1565C0';
+        if (locked) return HOLE_COLOR_LEFT;
         if (!f) return 'rgba(0,0,0,0.5)';
-        return LEFT_HOLES.includes(holeId) ? '#1565C0' : '#000';
+        return holeColor(holeId);
       };
       const cur = (isInteractive, isLocked) => (isInteractive && !isLocked) ? 'pointer' : 'default';
 
@@ -2831,8 +2882,11 @@
 
       const labelsHTML = holeData.map(h => {
         const locked = lockedHoles.includes(h.id);
-        const color  = locked ? '#1565C0' : LEFT_HOLES.includes(h.id) ? '#1565C0' : '#1a1a1a';
-        return `<text x="${CX-40}" y="${h.cy+6}" font-size="18" fill="${color}" text-anchor="middle" font-weight="bold"
+        const color  = locked ? HOLE_COLOR_LEFT : holeColor(h.id);
+        // 왼손 구멍(0~3)의 번호는 왼쪽에, 오른손 구멍(4~7)의 번호는 오른쪽에 적습니다.
+        // 어느 손으로 막는 구멍인지 번호 위치만 봐도 알 수 있습니다.
+        const lx = LEFT_HOLES.includes(h.id) ? (CX - 40) : (CX + 40);
+        return `<text x="${lx}" y="${h.cy+6}" font-size="18" fill="${color}" text-anchor="middle" font-weight="bold"
           stroke="white" stroke-width="3" paint-order="stroke fill" pointer-events="none">${h.id}</text>`;
       }).join('');
 
@@ -2944,14 +2998,14 @@
             altNote = `<div style="margin-top:5px; padding:5px 10px; background:#FFF8E1;
                 border-left:4px solid #FFD600; border-radius:0 8px 8px 0;
                 font-family:'Nanum Gothic'; font-size:1rem; color:#7A5800; line-height:1.5;">
-                🎵 <b>바로크식(B)</b>: <b style="font-size:1.1rem;">0+1+2+3+5+6</b>
+                🎵 <b>바로크식(B)</b>: <span style="font-size:1.1rem;">${holeNums([0,1,2,3,5,6], '+')}</span>
                 <span style="font-size:0.92rem;">(4번 열고 5·6번 막기)</span>
               </div>`;
           } else {
             altNote = `<div style="margin-top:5px; padding:5px 10px; background:#E3F2FD;
                 border-left:4px solid #1565C0; border-radius:0 8px 8px 0;
                 font-family:'Nanum Gothic'; font-size:1rem; color:#1565C0; line-height:1.5;">
-                🎵 <b>독일식(G)</b>: <b style="font-size:1.1rem;">0+1+2+3+4</b>
+                🎵 <b>독일식(G)</b>: <span style="font-size:1.1rem;">${holeNums([0,1,2,3,4], '+')}</span>
                 <span style="font-size:0.92rem;">(4번까지 순서대로)</span>
               </div>`;
           }
@@ -2964,8 +3018,8 @@
           </td>
           <td style="padding:4px 10px; border-bottom:1px solid #eee;">
             <div style="font-family:'Nanum Gothic'; font-weight:bold;
-                color:#1565C0; font-size:1.2rem; text-align:center;">
-              ${n.holes.join('+')}
+                font-size:1.2rem; text-align:center;">
+              ${holeNums(n.holes, '+')}
             </div>
             <div style="font-size:0.95rem; color:#888; margin-top:1px; text-align:center;">
               ${fingerInfo[n.name] || '-'}
@@ -3028,79 +3082,6 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', show);
   } else { show(); }
-})();
-</script>
-<script>
-/* 연결 해제 — 화면에 그려진 '연결하기' 버튼을 찾아 그 바로 아래에 붙입니다.
-   설정 창을 열었을 때만 보이고, 학생용 링크에서는 나오지 않습니다.
-   (문서를 건드리지 않고 화면이 그려진 뒤에 붙이므로 앱 코드에 영향이 없습니다) */
-(function () {
-  var PAT = /exec|gasurl|gas_url|serverurl|server_url|sheet_api|apiurl|api_url|appserverurl|endpoint|gas/i;
-  function keys() {
-    var out = [];
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i) || '', v = localStorage.getItem(k) || '';
-        if (PAT.test(k) && /^https?:\/\//.test(v)) out.push(k);
-      }
-    } catch (e) {}
-    return out;
-  }
-  function isLink() { try { return /[#&]c=/.test(location.hash || ''); } catch (e) { return false; } }
-  function findConnectBtn() {
-    var all = document.querySelectorAll('button, a[role="button"], input[type="button"], input[type="submit"]');
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      var t = (el.textContent || el.value || '').replace(/\s+/g, '');
-      if (!/연결하기|시트연결|저장하고시작하기|주소저장|연결$/.test(t)) continue;
-      return el;
-    }
-    return null;
-  }
-  function make() {
-    var b = document.createElement('button');
-    b.id = '__cutSmart';
-    b.type = 'button';
-    b.textContent = '\uD83D\uDD0C \uC5F0\uACB0 \uD574\uC81C';
-    b.style.cssText = 'display:block;width:100%;margin-top:8px;background:#fff;color:#b91c1c;'
-      + 'border:2px solid #fecaca;border-radius:10px;padding:9px 14px;font-size:14px;'
-      + 'font-weight:700;cursor:pointer;font-family:inherit;box-sizing:border-box;';
-    b.onclick = function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      var ks = keys();
-      if (!ks.length) { alert('연결된 시트 주소가 없어요.'); return; }
-      if (!confirm('이 기기에서 시트 연결을 끊을까요?\n\n시트에 저장된 학생 기록은 지워지지 않아요.\n다시 연결하려면 주소를 붙여 넣으면 됩니다.')) return;
-      ks.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-      alert('연결을 끊었어요. 화면을 새로 불러올게요.');
-      try { location.hash = ''; } catch (e) {}
-      location.reload();
-    };
-    return b;
-  }
-  function sync() {
-    var old = document.getElementById('__cutSmart');
-    if (isLink() || keys().length === 0) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
-    var target = findConnectBtn();
-    if (!target) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
-    if (old && old.previousElementSibling === target) return;
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    var b = make();
-    if (target.parentNode) target.parentNode.insertBefore(b, target.nextSibling);
-  }
-  function boot() {
-    sync();
-    setTimeout(sync, 900);
-    setTimeout(sync, 2500);
-    document.addEventListener('click', function () { setTimeout(sync, 350); }, true);
-    try {
-      new MutationObserver(function () {
-        clearTimeout(window.__cutT);
-        window.__cutT = setTimeout(sync, 250);
-      }).observe(document.body, { childList: true, subtree: true });
-    } catch (e) {}
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
 })();
 </script>
 </body>
